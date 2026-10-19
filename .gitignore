@@ -1,0 +1,14 @@
+.wrangler
+.wranglernode_modules/
+.dev.vars
+.env
+dist/
+.next
+.next/
+node_modules
+build_sql
+.node_modules
+.open-next
+.public/shards
+public/shards
+wrangler.toml

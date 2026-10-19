@@ -1,0 +1,16 @@
+name = "kbbi-v6-monochrome"
+main = ".open-next/worker.js"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kbbi-v6-db"
+database_id = "129831u32jie-273f-12783-ajha-ajsdhasd" # Ganti dengan output dari: npx wrangler d1 create kbbi-v6-db
+
+[placement]
+mode = "smart"

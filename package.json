@@ -1,0 +1,55 @@
+{
+  "name": "kbbi-v6-monochrome",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ultra-fast, zero-bloat monochrome KBBI VI (v6.1.0) dictionary on Next.js 16 App Router + OpenNext Cloudflare Workers/Pages + Cloudflare D1 (FTS5 + Trigram)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && wrangler dev",
+    "deploy": "opennextjs-cloudflare build && wrangler deploy",
+    "d1:schema": "wrangler d1 execute kbbi-v6-db --local --file=./schema/d1_schema.sql",
+    "d1:schema:prod": "wrangler d1 execute kbbi-v6-db --remote --file=./schema/d1_schema.sql",
+    "etl": "python3 ./scripts/etl_csv_to_d1.py --input ./data/kbbi_v6.1.0_full.csv --out-dir ./build_sql --shards-dir ./public/shards",
+    "etl:sample": "python3 ./scripts/etl_csv_to_d1.py --input ./data/kbbi_v6.1.0_sample.csv --out-dir ./build_sql --shards-dir ./public/shards",
+    "d1:seed:local": "wrangler d1 execute kbbi-v6-db --local --file=./build_sql/seed_0001.sql",
+    "d1:seed:prod": "wrangler d1 execute kbbi-v6-db --remote --file=./build_sql/seed_0001.sql",
+    "d1:seed:local:fast": "bash ./scripts/seed_local.sh"
+  },
+  "dependencies": {
+    "next": "^16.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261019.1",
+    "@opennextjs/cloudflare": "^1.6.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.151.1"
+  },
+  "overrides": {
+    "esbuild": "^0.25.2",
+    "sharp": "^0.35.5",
+    "postcss": "^8.5.23",
+    "undici": "^7.5.0",
+    "@fastify/busboy": "^3.2.2",
+    "tar": "^7.5.21",
+    "ws": "^8.20.2",
+    "cookie": "^1.0.2",
+    "path-to-regexp": "^8.2.0",
+    "braces": "^3.0.3",
+    "micromatch": "^4.0.8",
+    "ajv": "^8.18.0",
+    "@tootallnate/once": "^3.0.1"
+  },
+  "allowScripts": {
+    "sharp": true,
+    "esbuild@0.25.12": true,
+    "workerd@1.20261012.1": true
+  }
+}
