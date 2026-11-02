@@ -373,7 +373,7 @@ def sql_escape(val: str) -> str:
     return "'" + str(val).replace("'", "''") + "'"
 
 
-def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = ''):
+def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = '', kv_out: str = ''):
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(shards_dir, exist_ok=True)
     os.makedirs(os.path.join(shards_dir, "rhyme"), exist_ok=True)
@@ -627,6 +627,13 @@ def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = 
                 sub_norm = re.sub(r"[^a-z0-9]", "", sub_slug)
                 sub_p2 = sub_norm[:2] or sub_slug[:2]
                 sub_p3 = sub_norm[:3] or sub_slug[:3]
+                # Tidak ada definisi sublema di sumber data: jangan salin
+                # definisi lema induk (dulu terpotong di tengah kata).
+                sub_def = (
+                    f"Bentuk turunan berimbuhan dari lema «{e['kata']}»."
+                    if sub_type == "Kata Turunan"
+                    else f"Gabungan kata (frasa) yang dibentuk dari lema «{e['kata']}»."
+                )
                 sub_sense = [
                     {
                         "sense_num": 1,
@@ -634,8 +641,8 @@ def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = 
                         "pos_expanded": sub_type,
                         "bidang_code": "",
                         "bidang_expanded": "",
-                        "def_raw": f"{sub_type} dari lema induk '{e['kata']}': {e['senses'][0]['def_raw'] if e['senses'] else ''}",
-                        "def_expanded": f"{sub_type} yang berakar pada lema induk \"{e['kata'].upper()}\" — {e['senses'][0]['def_expanded'] if e['senses'] else e['makna_expanded']}",
+                        "def_raw": sub_def,
+                        "def_expanded": sub_def,
                         "examples": [],
                     }
                 ]
@@ -649,7 +656,7 @@ def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = 
                     f"{sql_escape(sub_syl)}, '', {sql_escape(e['etimologi'])}, "
                     f"{sql_escape(slug)}, {sql_escape(e['kata'])}, {sql_escape(sub_rhyme)}, "
                     f"{sql_escape(sub_p2)}, {sql_escape(sub_p3)}, 0, '', '', "
-                    f"{sql_escape(json.dumps([sub_type], ensure_ascii=False))}, "
+                    f"{sql_escape(json.dumps([], ensure_ascii=False))}, "
                     f"{sql_escape(json.dumps(e['tags_bahasa'], ensure_ascii=False))}, "
                     f"{sql_escape(json.dumps(e['tags_bidang'], ensure_ascii=False))}, "
                     f"'[]', "
@@ -697,6 +704,33 @@ def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = 
     with open(os.path.join(shards_dir, "baku-index.json"), "w", encoding="utf-8") as bkf:
         json.dump(baku_redirects, bkf, ensure_ascii=False, separators=(",", ":"))
 
+    if kv_out:
+        os.makedirs(os.path.dirname(kv_out), exist_ok=True)
+        kv_pairs = []
+        for r_sfx, r_list in rhyme_buckets.items():
+            r_rows = []
+            for item in r_list[:100]:
+                e_obj = entries_by_slug.get(item["slug"])
+                if e_obj:
+                    r_rows.append({
+                        "slug": e_obj["slug"],
+                        "kata": e_obj["kata"],
+                        "syllables": e_obj["syllables"],
+                        "pelafalan": e_obj["pelafalan"],
+                        "makna_expanded": e_obj["makna_expanded"],
+                    })
+            kv_pairs.append({
+                "key": f"kbbi:v4:rhyme:{r_sfx}",
+                "value": json.dumps(r_rows, ensure_ascii=False, separators=(",", ":")),
+            })
+        for b_slug, b_list in bidang_buckets.items():
+            kv_pairs.append({
+                "key": f"kbbi:v4:bidang:{b_slug}",
+                "value": json.dumps(b_list[:100], ensure_ascii=False, separators=(",", ":")),
+            })
+        with open(kv_out, "w", encoding="utf-8") as kvf:
+            json.dump(kv_pairs, kvf, ensure_ascii=False, separators=(",", ":"))
+
     print(
         f"ETL v3.1 (1-Row-Read + Zero-404 Sublemmas) selesai: {len(sql_statements)} SQL statements ditulis ke {chunk_path}, "
         f"{len(prefix_shards)} prefix shards, {len(rhyme_buckets)} rhyme shards, {len(bidang_buckets)} bidang shards."
@@ -705,9 +739,10 @@ def run_etl(input_csv: str, out_dir: str, shards_dir: str, fallback_json: str = 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", required=True, help="./data/kbbi_v6.1.0_full.csv")
+    parser.add_argument("--input", required=True, help="Path ke kbbi_v6.1.0_full.csv")
     parser.add_argument("--out-dir", default="./build_sql", help="Folder output SQL D1")
     parser.add_argument("--shards-dir", default="./public/shards", help="Folder output static JSON shards")
     parser.add_argument("--fallback-json", default="./src/lib/fallback-corpus.json", help="Output fallback corpus JSON")
+    parser.add_argument("--kv-out", default="./build_kv/kv_seed.json", help="Output Workers KV bulk JSON")
     args = parser.parse_args()
-    run_etl(args.input, args.out_dir, args.shards_dir, args.fallback_json)
+    run_etl(args.input, args.out_dir, args.shards_dir, args.fallback_json, args.kv_out)

@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Tentang Kamus Ini — Pengertian KBBI, Rujukan Resmi & Fitur",
+export const metadata: Metadata = pageMetadata({
+  title: "Tentang Kamus Ini — Pengertian, Rujukan Resmi & Fitur",
   description:
-    "Pengertian Kamus Besar Bahasa Indonesia (KBBI), informasi kamus daring resmi Kemendikdasmen, daftar fitur unggulan kamus monokrom ultra-cepat ini, serta kontak pelaporan masalah.",
-};
+    "Pengertian Kamus Besar Bahasa Indonesia (KBBI), informasi kamus daring resmi Kemendikdasmen, daftar fitur unggulan kamus ini, serta kontak pelaporan masalah.",
+  path: "/tentang-kamus",
+});
 
 export default function TentangKamusPage() {
   return (
     <article>
       <SearchBox />
+      <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Tentang Kamus" }]} />
 
-      <div className="baku-banner" style={{ borderWidth: "2px" }}>
-        TENTANG KAMUS INI &middot; RUJUKAN LEKSIKAL BAHASA INDONESIA EDISI KEENAM (KBBI VI v6.1.0)
-      </div>
+      <h1 className="baku-banner" style={{ borderWidth: "2px" }}>
+        TENTANG KAMUS INI &middot; KBBI EDISI KEENAM
+      </h1>
 
       <section className="section-block" style={{ borderTop: "none", paddingTop: 0, marginTop: 0 }}>
-        <h1 style={{ fontSize: "26px", fontWeight: 900, marginBottom: "10px" }}>
+        <h2 style={{ fontSize: "26px", fontWeight: 900, marginBottom: "10px" }}>
           1. Pengertian Kamus Besar Bahasa Indonesia (KBBI)
-        </h1>
+        </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.7", marginBottom: "12px" }}>
           <strong>Kamus Besar Bahasa Indonesia (KBBI)</strong> adalah kamus ekabahasa resmi bahasa
           Indonesia yang menjadi rujukan tertinggi dan tolok ukur utama bagi penulisan kata baku,
@@ -27,8 +31,14 @@ export default function TentangKamusPage() {
           idiomatis dalam bahasa Indonesia. Sejak pertama kali diterbitkan pada tahun 1988, KBBI
           terus diperbarui mengikuti perkembangan kosakata masyarakat, ilmu pengetahuan, teknologi,
           serta penyerapan istilah daerah dan bahasa asing hingga mencapai{" "}
-          <strong>Edisi Keenam (KBBI VI v6.1.0)</strong> yang memuat lebih dari{" "}
+          <strong>Edisi Keenam (KBBI VI)</strong> yang memuat lebih dari{" "}
           <strong>194.000 entri</strong>.
+        </p>
+        <p style={{ fontSize: "15px", lineHeight: "1.6", marginBottom: "12px" }}>
+          <strong>Catatan afiliasi:</strong> Situs ini adalah cermin kamus independen yang
+          menampilkan data KBBI VI. Situs ini <strong>bukan</strong> layanan resmi dan tidak
+          berafiliasi dengan Badan Pengembangan dan Pembinaan Bahasa maupun Kemendikdasmen.
+          Untuk rujukan resmi, gunakan situs pemerintah yang ditautkan di bawah.
         </p>
       </section>
 
@@ -37,21 +47,20 @@ export default function TentangKamusPage() {
           2. Kamus Daring Resmi Kemendikdasmen
         </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.7", marginBottom: "12px" }}>
-          Basis data otoritatif Kamus Besar Bahasa Indonesia disusun, dibina, dan dimutakhirkan
-          secara resmi oleh{" "}
+          Kamus Besar Bahasa Indonesia disusun, dibina, dan dimutakhirkan secara resmi oleh{" "}
           <strong>
             Badan Pengembangan dan Pembinaan Bahasa, Kementerian Pendidikan Dasar dan Menengah
             Republik Indonesia (Kemendikdasmen)
           </strong>
-          . Masyarakat dapat mengakses layanan kamus daring resmi pemerintah secara langsung melalui
-          tautan berikut:
+          . Kamus daring resmi pemerintah dapat diakses melalui tautan berikut:
         </p>
         <div
           style={{
-            border: "2px solid #000",
-            padding: "12px 16px",
+            border: "1px solid var(--border-soft)",
+            borderRadius: "10px",
+            padding: "14px 16px",
             marginBottom: "12px",
-            background: "#FFF",
+            background: "var(--bg-card)",
           }}
         >
           <strong>Situs Resmi KBBI Pemerintah (Kemendikdasmen):</strong>{" "}
@@ -61,14 +70,12 @@ export default function TentangKamusPage() {
             rel="noopener noreferrer"
             style={{ fontWeight: 800 }}
           >
-            https://kbbi.kemendikdasmen.go.id;
+            https://kbbi.kemendikdasmen.go.id &nearr;
           </a>
         </div>
         <p style={{ fontSize: "15px", lineHeight: "1.6" }}>
-          Aplikasi web ini hadir sebagai antarmuka pencarian dan penjelajahan linguistik pendamping
-          yang dirancang untuk memberikan kecepatan akses instan (&lt;15 milidetik di jaringan Edge),
-          tipografi monokrom berdaya baca tinggi tanpa gangguan iklan, serta penjelajahan relasi
-          morfologi dan rima secara langsung.
+          Aplikasi web ini adalah antarmuka pencarian dan penjelajahan bahasa Indonesia yang cepat,
+          tanpa iklan, serta memudahkan penelusuran relasi morfologi dan rima.
         </p>
       </section>
 
@@ -77,59 +84,54 @@ export default function TentangKamusPage() {
           3. Fitur Unggulan yang Dimiliki Kamus Ini
         </h2>
         <div style={{ display: "grid", gap: "12px", marginTop: "8px" }}>
-          <div style={{ border: "1px solid #000", padding: "12px 14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px 16px" }}>
             <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
-              A. Pencarian Instan Edge Shards (&lt;5ms) &amp; Koreksi Salah Ketik Otomatis
+              A. Pencarian Instan &amp; Koreksi Salah Ketik Otomatis
             </h3>
             <p style={{ fontSize: "14px" }}>
-              Menggunakan arsitektur hibrida <em>Static Prefix Shards</em> (0 pembacaan baris SQL
-              untuk <em>autocomplete</em>) yang dipadukan dengan pencarian Trigram + jarak
-              Levenshtein di Cloudflare D1 (1 pembacaan baris per halaman kata = ~0,3ms) sehingga
-              salah ketik seperti <a href="/intgritas">intgritas</a> otomatis diarahkan ke{" "}
+              Pencarian instan dengan koreksi ejaan otomatis. Salah ketik seperti{" "}
+              <a href="/intgritas">intgritas</a> akan diarahkan ke{" "}
               <a href="/integritas">integritas</a>.
             </p>
           </div>
 
-          <div style={{ border: "1px solid #000", padding: "12px 14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px 16px" }}>
             <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
-              B. Keterbacaan Tinggi: Penanda Kelas Kata Berwarna Merah &amp; Singkatan Terbuka
+              B. Keterbacaan Tinggi: Penanda Kelas Kata &amp; Singkatan Terbuka
             </h3>
             <p style={{ fontSize: "14px" }}>
-              Seluruh singkatan leksikografis KBBI yang sering membingungkan pembaca umum (seperti{" "}
+              Singkatan dalam KBBI yang sering membingungkan pembaca umum (seperti{" "}
               <code>yg</code>, <code>dng</code>, <code>dl</code>, <code>tt</code>, <code>dr</code>,{" "}
-              <code>msl</code>) diperluas secara otomatis menjadi kata utuh, dan label{" "}
-              <span className="tag-kelas" style={{ fontSize: "11px", padding: "1px 6px" }}>
-                [Nomina / Kata Benda]
-              </span>{" "}
-              diberi penanda warna merah tegas agar setiap butir definisi (termasuk lema homograf
-              seperti <a href="/aba">aba</a>) sangat mudah dipindai.
+              <code>msl</code>) diperluas secara otomatis menjadi kata utuh, dan label kelas kata
+              ditampilkan tegas agar setiap butir definisi (termasuk lema homograf seperti{" "}
+              <a href="/aba">aba</a>) mudah dipindai.
             </p>
           </div>
 
-          <div style={{ border: "1px solid #000", padding: "12px 14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px 16px" }}>
             <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
-              C. Resolusi Dua Arah Kata Baku vs. Tidak Baku
+              C. Kata Baku vs. Tidak Baku
             </h3>
             <p style={{ fontSize: "14px" }}>
               Mencari bentuk tidak baku seperti <a href="/apotik">apotik</a>,{" "}
               <a href="/analisa">analisa</a>, atau <a href="/praktek">praktek</a> akan langsung
               menampilkan definisi kata bakunya (<a href="/apotek">apotek</a>,{" "}
-              <a href="/analisis">analisis</a>, <a href="/praktik">praktik</a>) tanpa klik tambahan,
-              lengkap dengan halaman perbandingan di <a href="/baku">/baku</a>.
+              <a href="/analisis">analisis</a>, <a href="/praktik">praktik</a>), lengkap dengan
+              halaman perbandingan.
             </p>
           </div>
 
-          <div style={{ border: "1px solid #000", padding: "12px 14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px 16px" }}>
             <h3 style={{ fontSize: "16px", fontWeight: 800, marginBottom: "4px" }}>
               D. Pohon Morfologi, Ensiklopedia Imbuhan Lengkap &amp; Pencari Rima Sajak
             </h3>
             <p style={{ fontSize: "14px" }}>
-              Setiap lema terhubung secara dua arah dengan Kata Dasar, Kata Turunan Berimbuhan,
-              Gabungan Kata/Frasa Majemuk, Peribahasa, dan Kiasan. Dilengkapi pula dengan{" "}
-              <a href="/imbuhan">Ensiklopedia Kaidah Imbuhan Bahasa Indonesia (/imbuhan)</a>,{" "}
-              <a href="/rima">Pencari Rima Suku Kata Akhir (/rima)</a>,{" "}
-              <a href="/bidang">Direktori Bidang Keilmuan (/bidang)</a>, dan{" "}
-              <a href="/kelas">Indeks Kelas Kata (/kelas)</a> dengan paginasi terstruktur.
+              Setiap lema terhubung dengan Kata Dasar, Kata Turunan Berimbuhan, Gabungan Kata/Frasa
+              Majemuk, Peribahasa, dan Kiasan. Dilengkapi pula dengan{" "}
+              <a href="/imbuhan">Ensiklopedia Kaidah Imbuhan Bahasa Indonesia</a>,{" "}
+              <a href="/rima">Pencari Rima Suku Kata Akhir</a>,{" "}
+              <a href="/bidang">Direktori Bidang Keilmuan</a>, dan{" "}
+              <a href="/kelas">Indeks Kelas Kata</a>.
             </p>
           </div>
         </div>
@@ -141,15 +143,16 @@ export default function TentangKamusPage() {
         </h2>
         <div
           style={{
-            border: "2px solid #000",
+            border: "1px solid var(--border-soft)",
+            borderRadius: "10px",
             padding: "14px 16px",
-            background: "#FFF",
+            background: "var(--bg-card)",
           }}
         >
           <p style={{ fontSize: "15px", lineHeight: "1.6", marginBottom: "10px" }}>
-            Apabila Anda menemukan kendala teknis, halaman yang tidak berfungsi sebagaimana
-            mestinya, ketidaksesuaian pemenggalan atau definisi kata, maupun ingin menyampaikan
-            masukan dan saran pengembangan, silakan laporkan langsung melalui surat elektronik
+            Apabila Anda menemukan kendala saat menggunakan situs, halaman yang tidak berfungsi
+            sebagaimana mestinya, ketidaksesuaian pemenggalan atau definisi kata, maupun ingin
+            menyampaikan masukan dan saran pengembangan, silakan laporkan melalui surat elektronik
             (email) ke:
           </p>
           <p style={{ fontSize: "16px", fontWeight: 800 }}>

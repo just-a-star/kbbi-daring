@@ -14,22 +14,20 @@ export default function GlobalErrorPage({
     <article>
       <SearchBox />
       <div className="baku-banner" role="alert">
-        <div style={{ fontFamily: "ui-monospace, monospace", fontSize: "12px", marginBottom: "4px" }}>
-          PEMULIHAN SISTEM OTOMATIS &middot; ZERO-BLOAT ERROR BOUNDARY
-        </div>
         <h1 style={{ fontSize: "22px", fontWeight: 900, marginBottom: "6px" }}>
           TERJADI KENDALA SAAT MEMUAT DATA HALAMAN
         </h1>
         <p style={{ fontSize: "14px", fontWeight: 400, marginBottom: "12px" }}>
-          {error?.message ||
-            "Pastikan koneksi database Cloudflare D1 lokal telah diinisialisasi dengan npm run d1:schema dan npm run d1:seed:local."}
+          Maaf, halaman ini gagal dimuat. Silakan coba muat ulang. Jika masalah berlanjut,
+          laporkan ke{" "}
+          <a href="mailto:bint.rahmatullah@gmail.com">bint.rahmatullah@gmail.com</a>.
         </p>
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <button type="button" onClick={() => reset()} className="btn">
-            [COBA MUAT ULANG]
+            COBA MUAT ULANG
           </button>
           <a href="/" className="btn btn-outline">
-            [KEMBALI KE BERANDA KAMUS]
+            KEMBALI KE BERANDA KAMUS
           </a>
         </div>
       </div>

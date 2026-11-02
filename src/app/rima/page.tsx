@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import SensePreview from "@/components/SensePreview";
-import { getD1Database } from "@/lib/cloudflare";
 import { getEntriesByRhyme } from "@/lib/db";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Pencari Rima & Sajak Suku Kata Akhir (KBBI VI v6.1.0)",
-  description:
-    "Temukan kata-kata bahasa Indonesia yang berima atau bersajak akhir sama berdasarkan pemenggalan suku kata resmi KBBI Edisi VI (v6.1.0) untuk puisi, pantun, dan lirik lagu.",
-};
+interface RimaHubProps {
+  searchParams: Promise<{ suku?: string; page?: string }>;
+}
 
 const POPULAR_RHYMES = [
   "tas",
@@ -32,24 +31,49 @@ const POPULAR_RHYMES = [
   "at",
 ];
 
-interface RimaHubProps {
-  searchParams: Promise<{ suku?: string; page?: string }>;
+export async function generateMetadata({ searchParams }: RimaHubProps): Promise<Metadata> {
+  const { suku, page } = await searchParams;
+  const activeSuku = (suku || "tas").trim().toLowerCase().replace(/^-/, "");
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
+  const path = suku
+    ? `/rima/${encodeURIComponent(activeSuku)}${currentPage > 1 ? `?page=${currentPage}` : ""}`
+    : "/rima";
+  return pageMetadata({
+    title: "Pencari Rima & Sajak Suku Kata Akhir",
+    description:
+      "Temukan kata-kata bahasa Indonesia yang berima atau bersajak akhir sama berdasarkan pemenggalan suku kata resmi KBBI Edisi VI untuk puisi, pantun, dan lirik lagu.",
+    path,
+  });
 }
 
 export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
   const { suku, page } = await searchParams;
-  const activeSuku = (suku || "tas").trim().toLowerCase().replace(/^-/, "");
+  const activeSuku = (suku || "").trim().toLowerCase().replace(/^-/, "");
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
-  const db = await getD1Database();
-  const data = await getEntriesByRhyme(db, activeSuku, currentPage, 15);
+  const data = activeSuku
+    ? await getEntriesByRhyme(activeSuku, currentPage, 15)
+    : null;
 
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
-        INDEKS PENCARI RIMA &amp; SAJAK AKHIR SUKU KATA KBBI VI (Suku Aktif:{" "}
-        <u>-{data.suku.toUpperCase()}</u> &middot; {data.totalItems} entri)
-      </div>
+      <Breadcrumbs
+        items={[
+          { name: "Beranda", href: "/" },
+          { name: "Rima / Sajak", href: "/rima" },
+          ...(data ? [{ name: `-${data.suku}` }] : []),
+        ]}
+      />
+      <h1 className="baku-banner">
+        {data ? (
+          <>
+            PENCARI RIMA &amp; SAJAK AKHIR SUKU KATA KBBI VI (Suku Aktif:{" "}
+            <u>-{data.suku.toUpperCase()}</u> &middot; {data.totalItems} entri)
+          </>
+        ) : (
+          <>PENCARI RIMA &amp; SAJAK SUKU KATA AKHIR KBBI VI</>
+        )}
+      </h1>
 
       <form method="GET" action="/rima" className="search-row" style={{ marginBottom: "16px" }}>
         <input
@@ -61,9 +85,15 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />
         <button type="submit" className="btn">
-          [CARI RIMA]
+          CARI RIMA
         </button>
       </form>
+
+      {!data && (
+        <p style={{ fontSize: "14px", marginBottom: "16px", color: "var(--text-secondary)" }}>
+          Ketik akhiran suku kata atau pilih salah satu rima populer di bawah ini.
+        </p>
+      )}
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
         <h2 className="section-title">PILIH RIMA SUKU KATA AKHIR POPULER</h2>
@@ -74,55 +104,58 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
               href={`/rima/${r}`}
               className="word-pill"
               style={{
-                background: r === data.suku ? "#000" : "#FFF",
-                color: r === data.suku ? "#FFF" : "#000",
-                fontWeight: r === data.suku ? 800 : 400,
+                background: r === data?.suku ? "var(--brand-navy)" : "var(--bg-card)",
+                color: r === data?.suku ? "#FFFFFF" : "var(--text-secondary)",
+                borderColor: r === data?.suku ? "var(--brand-navy)" : "var(--border-soft)",
+                fontWeight: r === data?.suku ? 700 : 500,
               }}
             >
-              [-{r}]
+              -{r}
             </a>
           ))}
         </div>
       </section>
 
-      <Pagination
-        currentPage={data.currentPage}
-        totalPages={data.totalPages}
-        totalItems={data.totalItems}
-        pageSize={data.pageSize}
-        basePath="/rima"
-        extraParams={{ suku: data.suku }}
-      />
+      {data && (
+        <>
+          <Pagination
+            currentPage={data.currentPage}
+            totalPages={data.totalPages}
+            totalItems={data.totalItems}
+            pageSize={data.pageSize}
+            basePath={`/rima/${encodeURIComponent(data.suku)}`}
+          />
 
-      <section className="section-block">
-        <h2 className="section-title">
-          DAFTAR LEMA BERAKHIRAN -{data.suku.toUpperCase()} ({data.totalItems} ENTRI)
-        </h2>
-        <div style={{ display: "grid", gap: "10px" }}>
-          {data.items.map((item) => (
-            <div key={item.slug} style={{ border: "1px solid #000", padding: "10px 12px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
-                <strong>
-                  <a href={`/${encodeURIComponent(item.slug)}`}>{item.kata.toUpperCase()}</a>
-                </strong>
-                <span className="syllables" style={{ fontSize: "14px" }}>
-                  {item.syllables} {item.pelafalan ? `· ${item.pelafalan}` : ""}
-                </span>
-              </div>
-              <SensePreview kata={item.kata} maknaExpanded={item.makna_expanded} />
+          <section className="section-block">
+            <h2 className="section-title">
+              DAFTAR LEMA BERAKHIRAN -{data.suku.toUpperCase()} ({data.totalItems} ENTRI)
+            </h2>
+            <div style={{ display: "grid", gap: "10px" }}>
+              {data.items.map((item) => (
+                <div key={item.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
+                    <strong>
+                      <a href={`/${encodeURIComponent(item.slug)}`}>{item.kata.toUpperCase()}</a>
+                    </strong>
+                    <span className="syllables" style={{ fontSize: "14px" }}>
+                      {item.syllables} {item.pelafalan ? `· ${item.pelafalan}` : ""}
+                    </span>
+                  </div>
+                  <SensePreview kata={item.kata} maknaExpanded={item.makna_expanded} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <Pagination
-        currentPage={data.currentPage}
-        totalPages={data.totalPages}
-        totalItems={data.totalItems}
-        pageSize={data.pageSize}
-        basePath="/rima"
-        extraParams={{ suku: data.suku }}
-      />
+          <Pagination
+            currentPage={data.currentPage}
+            totalPages={data.totalPages}
+            totalItems={data.totalItems}
+            pageSize={data.pageSize}
+            basePath={`/rima/${encodeURIComponent(data.suku)}`}
+          />
+        </>
+      )}
     </article>
   );
 }

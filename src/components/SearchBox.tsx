@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { truncateAtWord } from "@/lib/text";
 
 interface SuggestionItem {
   slug: string;
@@ -37,11 +38,16 @@ function normalizeClean(input: string): string {
     .replace(/[^a-z0-9\-]+/g, "");
 }
 
-export default function SearchBox({ defaultValue = "" }: { defaultValue?: string }) {
+export default function SearchBox({
+  defaultValue = "",
+  docked = false,
+}: {
+  defaultValue?: string;
+  docked?: boolean;
+}) {
   const [query, setQuery] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [open, setOpen] = useState(false);
-  const [sourceMode, setSourceMode] = useState<"EDGE_SHARD" | "D1_API">("EDGE_SHARD");
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -135,23 +141,24 @@ export default function SearchBox({ defaultValue = "" }: { defaultValue?: string
               });
 
             if (matched.length > 0 && !cancelled) {
-              setSourceMode("EDGE_SHARD");
               setSuggestions(matched);
-              setOpen(true);
+              // Only show the dropdown while the user is actually interacting
+              // with the field (prevents it from covering a word page on load).
+              setOpen(document.activeElement === inputRef.current);
               return;
             }
           }
         }
 
-        // Fallback to D1 API when prefix shard has 0 matches (typo recovery or 1-letter lookup)
+        // Fallback to the PostgreSQL API when the prefix shard has 0 matches
+        // (typo recovery, 1-letter lookup, definition full-text search).
         const res = await fetch(`/api/search?q=${encodeURIComponent(clean)}`);
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as SearchApiResponse;
         if (!cancelled) {
           const results = data.results ?? [];
-          setSourceMode("D1_API");
           setSuggestions(results);
-          setOpen(results.length > 0);
+          setOpen(results.length > 0 && document.activeElement === inputRef.current);
         }
       } catch {
         // Ignore network errors during rapid typing
@@ -173,8 +180,12 @@ export default function SearchBox({ defaultValue = "" }: { defaultValue?: string
   };
 
   return (
-    <div ref={wrapRef} className="search-bar" style={{ position: "relative", marginBottom: "16px" }}>
-      <form onSubmit={handleSubmit} className="search-row" style={{ marginBottom: "6px" }} autoComplete="off">
+    <div ref={wrapRef} className={docked ? "docked-search-wrap" : "search-bar"}>
+      <form
+        onSubmit={handleSubmit}
+        className={docked ? "docked-search-form" : "hero-search-form"}
+        autoComplete="off"
+      >
         <input
           ref={inputRef}
           type="text"
@@ -182,25 +193,20 @@ export default function SearchBox({ defaultValue = "" }: { defaultValue?: string
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
-          placeholder="Ketik kata baku/tidak baku (bintang, apotik, analisa) atau tekan '/'..."
-          className="search-input"
+          placeholder={
+            docked
+              ? "Cari kata di KBBI VI..."
+              : "Ketik kata baku/tidak baku (bintang, apotik, analisa) atau tekan '/'..."
+          }
+          className={docked ? "docked-search-input" : "hero-search-input"}
           aria-label="Cari kata di KBBI VI"
         />
-        <button type="submit" className="btn">
-          [CARI]
+        <button type="submit" className={docked ? "docked-search-btn" : "hero-search-btn"}>
+          Cari
         </button>
       </form>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "6px",
-          fontFamily: "ui-monospace, monospace",
-          fontSize: "12px",
-        }}
-      >
+      <div className="search-quick-row">
         <div>
           Coba cepat:{" "}
           {["bintang", "integritas", "apotik", "analisa", "intgritas", "ajar", "a-", "à"].map((w) => (
@@ -210,76 +216,30 @@ export default function SearchBox({ defaultValue = "" }: { defaultValue?: string
               style={{ marginRight: "8px" }}
               onClick={() => setOpen(false)}
             >
-              [{w}]
+              {w}
             </a>
           ))}
         </div>
-        {/* <span>
-          {sourceMode === "EDGE_SHARD"
-            ? "[EDGE SHARD · 0 D1 READS]"
-            : "[D1 FALLBACK · FTS/TRIGRAM]"}
-        </span> */}
       </div>
 
       {open && suggestions.length > 0 && (
-        <div
-          style={{
-            border: "2px solid #000000",
-            background: "#FFFFFF",
-            marginTop: "6px",
-          }}
-          role="listbox"
-        >
-          <div
-            style={{
-              padding: "4px 12px",
-              borderBottom: "1px solid #000000",
-              fontSize: "11px",
-              fontFamily: "ui-monospace, monospace",
-              fontWeight: 700,
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            <span>REKOMENDASI INSTAN KBBI VI</span>
-            {/* <span>
-              {sourceMode === "EDGE_SHARD"
-                ? "[EDGE SHARD · 0 D1 READS]"
-                : "[D1 FALLBACK · FTS/TRIGRAM]"}
-            </span> */}
-          </div>
+        <div className="suggest-popover" role="listbox">
+          <div className="suggest-group-label">Rekomendasi instan KBBI VI</div>
           {suggestions.map((item, idx) => (
             <a
               key={`${item.slug}-${idx}`}
               href={`/${encodeURIComponent(item.slug)}`}
               onClick={() => setOpen(false)}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-                gap: "12px",
-                padding: "8px 12px",
-                borderBottom: idx < suggestions.length - 1 ? "1px solid #000000" : "none",
-                textDecoration: "none",
-              }}
+              className="suggest-row"
             >
               <div>
-                <strong>{item.kata.toUpperCase()}</strong>{" "}
-                <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "13px" }}>
-                  ({item.syllables})
-                </span>
-                {item.note && (
-                  <span style={{ fontSize: "12px", marginLeft: "8px", fontWeight: 700 }}>
-                    [{item.note}]
-                  </span>
+                <span className="suggest-headword">{item.kata}</span>{" "}
+                <span className="suggest-syllables">({item.syllables})</span>
+                {item.note && <span className="suggest-note">{item.note}</span>}
+                {item.preview && (
+                  <span className="suggest-preview">{truncateAtWord(item.preview || "", 95)}</span>
                 )}
-                <div style={{ fontSize: "12px", marginTop: "2px" }}>
-                  {(item.preview || "").slice(0, 95)}
-                </div>
               </div>
-              <span className="tag-box" style={{ whiteSpace: "nowrap" }}>
-                [{item.matchType}]
-              </span>
             </a>
           ))}
         </div>

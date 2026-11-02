@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { CANONICAL_DOMAINS } from "@/lib/abbreviations";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Indeks Bidang Keilmuan & Istilah Teknis KBBI VI (v6.1.0)",
+export const metadata: Metadata = pageMetadata({
+  title: "Indeks Bidang Keilmuan & Istilah Teknis",
   description:
-    "Direktori lengkap bidang ilmu dalam Kamus Besar Bahasa Indonesia Edisi Keenam (v6.1.0): Astronomi, Kedokteran, Hukum, Teknologi Informasi, Linguistik, Ekonomi, dan Fisika.",
-};
+    "Direktori lengkap bidang ilmu dalam Kamus Besar Bahasa Indonesia Edisi Keenam: Astronomi, Kedokteran, Hukum, Teknologi Informasi, Linguistik, Ekonomi, dan Fisika.",
+  path: "/bidang",
+});
 
 export default function BidangDirectoryPage() {
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
+      <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Bidang Ilmu" }]} />
+      <h1 className="baku-banner">
         DIREKTORI BIDANG KEILMUAN &amp; ISTILAH TEKNIS KBBI VI ({CANONICAL_DOMAINS.length} kategori utama)
-      </div>
+      </h1>
 
       <p style={{ fontSize: "14px", marginBottom: "16px" }}>
         Pilih salah satu bidang keilmuan di bawah ini untuk melihat daftar istilah teknis beserta
@@ -33,8 +37,10 @@ export default function BidangDirectoryPage() {
             key={dom.code}
             href={`/bidang/${encodeURIComponent(dom.code)}`}
             style={{
-              border: "1px solid #000",
-              padding: "10px 12px",
+              border: "1px solid var(--border-soft)",
+              borderRadius: "10px",
+              background: "var(--bg-card)",
+              padding: "12px 14px",
               textDecoration: "none",
               display: "flex",
               justifyContent: "space-between",
@@ -43,7 +49,7 @@ export default function BidangDirectoryPage() {
             }}
           >
             <span style={{ fontWeight: 700 }}>{dom.label}</span>
-            <span className="tag-box">[{dom.code.toUpperCase()}]</span>
+            <span className="tag-box">{dom.code.toUpperCase()}</span>
           </a>
         ))}
       </div>

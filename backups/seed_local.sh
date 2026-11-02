@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SEED=build_sql/seed_0001.sql
-[ -f "$SEED" ] || { echo "Missing $SEED, run 'npm run etl' first"; exit 1; }
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
 
-echo "Reset local D1..."
-rm -rf .wrangler/state
-npm run d1:schema
+[ -n "${DATABASE_URL:-}" ] || {
+  echo "DATABASE_URL is not set. Add it to .env or export it first."
+  exit 1
+}
 
-DB=$(ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite | grep -v metadata | head -n 1)
-echo "Loading into $DB"
+[ -f migrations/postgres_seed.sql ] || {
+  echo "Missing migrations/postgres_seed.sql, run 'npm run etl' first"
+  exit 1
+}
 
-( echo "PRAGMA synchronous=OFF; PRAGMA journal_mode=MEMORY; BEGIN;"
-  cat "$SEED"
-  echo "COMMIT;" ) | sqlite3 -bail "$DB" > /dev/null
+echo "Applying PostgreSQL schema..."
+npm run pg:schema
 
-sqlite3 "$DB" "PRAGMA journal_mode=WAL;" > /dev/null
-echo "lemmas:     $(sqlite3 "$DB" 'SELECT COUNT(*) FROM lemmas;')"
-echo "lemmas_fts: $(sqlite3 "$DB" 'SELECT COUNT(*) FROM lemmas_fts;')"
+echo "Loading generated seed chunks..."
+npm run pg:seed
+
+echo "lemmas:    $(bash scripts/psql.sh -Atc 'SELECT COUNT(*) FROM lemmas;')"
+echo "baku_map:  $(bash scripts/psql.sh -Atc 'SELECT COUNT(*) FROM baku_map;')"

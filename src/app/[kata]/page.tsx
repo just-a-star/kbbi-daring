@@ -1,25 +1,37 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
-import { getD1Database } from "@/lib/cloudflare";
-import { getEntryWithRelations } from "@/lib/db";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { getEntryWithRelationsCached } from "@/lib/db";
 import { buildWordJsonLd } from "@/lib/schema-org";
+import { pageMetadata } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ kata: string }>;
   searchParams: Promise<{ mode?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { kata } = await params;
+  const { mode } = await searchParams;
   const decoded = decodeURIComponent(kata);
-  return {
-    title: `Arti Kata ${decoded.toUpperCase()} — Definisi, Ejaan Baku & Etimologi`,
-    description: `Arti kata ${decoded} dalam KBBI Edisi VI (v6.1.0), lengkap dengan pemenggalan suku kata, pelafalan, etimologi, bidang ilmu, kata turunan, dan rima sajak akhir.`,
-    alternates: {
-      canonical: `/${encodeURIComponent(decoded.toLowerCase())}`,
-    },
-  };
+  const entry = await getEntryWithRelationsCached(decoded);
+  const canonicalSlug = entry?.slug || decoded.toLowerCase();
+  const displayKata = entry?.kata || decoded;
+  const isVariant = Boolean(entry && decoded.toLowerCase() !== entry.kata.toLowerCase());
+
+  const title = `Arti Kata ${displayKata.toUpperCase()} — Definisi, Ejaan Baku & Etimologi`;
+  const description = isVariant
+    ? `${decoded} adalah bentuk tidak baku dari ${displayKata}. Arti kata ${displayKata} dalam KBBI Edisi VI: definisi, pemenggalan, pelafalan, etimologi, dan kata turunan.`
+    : `Arti kata ${displayKata} dalam KBBI Edisi VI: definisi, pemenggalan, pelafalan, etimologi, dan kata turunan.`;
+
+  return pageMetadata({
+    title,
+    description,
+    path: `/${encodeURIComponent(canonicalSlug)}`,
+    noindex: mode === "raw",
+    type: "article",
+  });
 }
 
 export default async function KataPage({ params, searchParams }: PageProps) {
@@ -27,8 +39,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
   const { mode } = await searchParams;
   const isRawMode = mode === "raw";
 
-  const db = await getD1Database();
-  const entry = await getEntryWithRelations(db, kata);
+  const entry = await getEntryWithRelationsCached(kata);
 
   if (!entry) {
     notFound();
@@ -49,16 +60,16 @@ export default async function KataPage({ params, searchParams }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <SearchBox defaultValue={entry.syllables || entry.kata} />
+      <SearchBox defaultValue={entry.syllables || entry.kata} docked />
+      <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: entry.kata }]} />
 
       {entry.baku_RedirectFrom && (
         <div className="baku-banner" role="status">
           <strong>{entry.baku_RedirectFrom.toUpperCase()}</strong> adalah bentuk tidak baku dari{" "}
-          <u>{entry.kata.toUpperCase()}</u>. Menampilkan definisi baku secara langsung tanpa klik
-          tambahan.{" "}
+          <u>{entry.kata.toUpperCase()}</u>.{" "}
           {entry.baku_PairSlug && (
             <a href={`/baku/${entry.baku_PairSlug}`} style={{ marginLeft: "8px" }}>
-              [Lihat Perbandingan: /baku/{entry.baku_PairSlug}]
+              Bandingkan bentuk baku
             </a>
           )}
         </div>
@@ -66,27 +77,23 @@ export default async function KataPage({ params, searchParams }: PageProps) {
 
       {entry.sublemma_ResolvedFrom && (
         <div className="baku-banner" role="status">
-          SUBLEMA / TURUNAN TERHUBUNG: Entri{" "}
+          KATA TURUNAN TERHUBUNG: Entri{" "}
           <strong>&ldquo;{entry.sublemma_ResolvedFrom.toUpperCase()}&rdquo;</strong> berakar pada
-          lema induk <u>{entry.kata.toUpperCase()}</u>. Menampilkan definisi dan pohon morfologi
-          lengkapnya.
+          lema induk <u>{entry.kata.toUpperCase()}</u>.
         </div>
       )}
 
       {entry.typo_ResolvedFrom && (
         <div className="baku-banner" role="status">
-          KOREKSI EJAAN OTOMATIS: Kueri <strong>&ldquo;{entry.typo_ResolvedFrom}&rdquo;</strong>{" "}
-          diarahkan langsung ke lema terdekat <u>{entry.kata.toUpperCase()}</u>.
+          KOREKSI EJAAN OTOMATIS: &ldquo;{entry.typo_ResolvedFrom}&rdquo; diarahkan ke lema{" "}
+          <u>{entry.kata.toUpperCase()}</u>.
         </div>
       )}
 
       {!entry.baku_RedirectFrom && varianList.length > 0 && (
         <div
+          className="baku-banner"
           style={{
-            border: "1px solid #000",
-            padding: "8px 12px",
-            marginBottom: "12px",
-            fontSize: "14px",
             display: "flex",
             justifyContent: "space-between",
             flexWrap: "wrap",
@@ -102,7 +109,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             ).
           </span>
           <a href={`/baku/${entry.slug}-atau-${varianList[0].target_slug}`}>
-            [Halaman SEO: /baku/{entry.slug}-atau-{varianList[0].target_slug}]
+            Bandingkan bentuk baku
           </a>
         </div>
       )}
@@ -123,7 +130,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
               href={`/kelas/${encodeURIComponent(t.split("/")[0].trim().toLowerCase())}`}
               className="tag-kelas"
             >
-              [{t}]
+              {t}
             </a>
           ))}
         {entry.tags_bidang
@@ -134,27 +141,28 @@ export default async function KataPage({ params, searchParams }: PageProps) {
               href={`/bidang/${encodeURIComponent(b.raw.toLowerCase())}`}
               className="tag-box"
             >
-              [Bidang: {isRawMode ? b.raw : b.expanded}]
+              Bidang: {isRawMode ? b.raw : b.expanded}
             </a>
           ))}
         {entry.tags_ragam
           .filter((r) => (isRawMode ? r.raw : r.expanded)?.trim())
           .map((r) => (
             <span key={r.raw} className="tag-box">
-              [Ragam: {isRawMode ? r.raw : r.expanded}]
+              Ragam: {isRawMode ? r.raw : r.expanded}
             </span>
           ))}
         {entry.dasar_kata && (
           <a href={`/${encodeURIComponent(entry.dasar_slug)}`} className="tag-box">
-            [Kata Dasar: {entry.dasar_kata.toUpperCase()} &rarr;]
+            Kata Dasar: {entry.dasar_kata.toUpperCase()} &rarr;
           </a>
         )}
         <a
           href={`/${encodeURIComponent(entry.slug)}${isRawMode ? "" : "?mode=raw"}`}
           className="btn btn-outline"
+          rel="nofollow"
           style={{ marginLeft: "auto", padding: "2px 8px", fontSize: "12px" }}
         >
-          {isRawMode ? "[Mode: Singkatan Asli KBBI]" : "[Mode: Terbuka / Manusiawi]"}
+          {isRawMode ? "Mode: Singkatan Asli KBBI" : "Mode: Terbuka / Manusiawi"}
         </a>
       </div>
 
@@ -175,7 +183,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
                   className="tag-kelas"
                   style={{ marginRight: "6px" }}
                 >
-                  [{posText}]
+                  {posText}
                 </a>
               )}
               {bidangText && (
@@ -184,7 +192,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
                   className="tag-box"
                   style={{ marginRight: "6px", textDecoration: "none" }}
                 >
-                  [Bidang: {bidangText}]
+                  Bidang: {bidangText}
                 </a>
               )}
               <span>{defText}</span>
@@ -215,7 +223,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             <div className="pill-grid">
               {entry.tags_bahasa.map((lang) => (
                 <span key={lang.raw} className="tag-box">
-                  [{isRawMode ? lang.raw : `${lang.expanded} (${lang.raw})`}]
+                  {isRawMode ? lang.raw : `${lang.expanded} (${lang.raw})`}
                 </span>
               ))}
             </div>
@@ -229,106 +237,106 @@ export default async function KataPage({ params, searchParams }: PageProps) {
         peribahasaList.length > 0 ||
         kiasanList.length > 0 ||
         varianList.length > 0) && (
-        <section className="section-block">
-          <h2 className="section-title">POHON MORFOLOGI &amp; JARINGAN RELASI LEKSIKAL</h2>
+          <section className="section-block">
+            <h2 className="section-title">POHON MORFOLOGI &amp; JARINGAN RELASI LEKSIKAL</h2>
 
-          {entry.dasar_kata && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                KATA DASAR (ROOT):
-              </div>
-              <a href={`/${encodeURIComponent(entry.dasar_slug)}`} className="word-pill">
-                [{entry.dasar_kata}]
-              </a>
-            </div>
-          )}
-
-          {turunanList.length > 0 && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                KATA TURUNAN BERIMBUHAN ({turunanList.length}):
-              </div>
-              <div className="pill-grid">
-                {turunanList.map((rel, idx) => (
-                  <a
-                    key={`${rel.target_slug}-${idx}`}
-                    href={`/${encodeURIComponent(rel.target_slug)}`}
-                    className="word-pill"
-                  >
-                    [{rel.target_display}]
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {gabunganList.length > 0 && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                GABUNGAN KATA / FRASA MAJEMUK ({gabunganList.length}):
-              </div>
-              <div className="pill-grid">
-                {gabunganList.map((rel, idx) => (
-                  <a
-                    key={`${rel.target_slug}-${idx}`}
-                    href={`/${encodeURIComponent(rel.target_slug)}`}
-                    className="word-pill"
-                  >
-                    [{rel.target_display}]
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {peribahasaList.length > 0 && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                PERIBAHASA ({peribahasaList.length}):
-              </div>
-              {peribahasaList.map((rel, idx) => (
-                <div key={idx} className="example-box">
-                  &ldquo;{rel.target_display}&rdquo;
+            {entry.dasar_kata && (
+              <div style={{ marginBottom: "10px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  KATA DASAR (ROOT):
                 </div>
-              ))}
-            </div>
-          )}
-
-          {kiasanList.length > 0 && (
-            <div style={{ marginBottom: "10px" }}>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                MAKNA KIASAN / UNGKAPAN:
+                <a href={`/${encodeURIComponent(entry.dasar_slug)}`} className="word-pill">
+                  {entry.dasar_kata}
+                </a>
               </div>
-              <div className="pill-grid">
-                {kiasanList.map((rel, idx) => (
-                  <span key={idx} className="tag-box">
-                    [{rel.target_display}]
-                  </span>
+            )}
+
+            {turunanList.length > 0 && (
+              <div style={{ marginBottom: "10px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  KATA TURUNAN BERIMBUHAN ({turunanList.length}):
+                </div>
+                <div className="pill-grid">
+                  {turunanList.map((rel, idx) => (
+                    <a
+                      key={`${rel.target_slug}-${idx}`}
+                      href={`/${encodeURIComponent(rel.target_slug)}`}
+                      className="word-pill"
+                    >
+                      {rel.target_display}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {gabunganList.length > 0 && (
+              <div style={{ marginBottom: "10px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  GABUNGAN KATA / FRASA MAJEMUK ({gabunganList.length}):
+                </div>
+                <div className="pill-grid">
+                  {gabunganList.map((rel, idx) => (
+                    <a
+                      key={`${rel.target_slug}-${idx}`}
+                      href={`/${encodeURIComponent(rel.target_slug)}`}
+                      className="word-pill"
+                    >
+                      {rel.target_display}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {peribahasaList.length > 0 && (
+              <div style={{ marginBottom: "10px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  PERIBAHASA ({peribahasaList.length}):
+                </div>
+                {peribahasaList.map((rel, idx) => (
+                  <div key={idx} className="example-box">
+                    &ldquo;{rel.target_display}&rdquo;
+                  </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
 
-          {varianList.length > 0 && (
-            <div>
-              <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                BENTUK TIDAK BAKU / VARIAN EJAAN (TERHUBUNG DUA ARAH):
+            {kiasanList.length > 0 && (
+              <div style={{ marginBottom: "10px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  MAKNA KIASAN / UNGKAPAN:
+                </div>
+                <div className="pill-grid">
+                  {kiasanList.map((rel, idx) => (
+                    <span key={idx} className="tag-box">
+                      {rel.target_display}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="pill-grid">
-                {varianList.map((rel, idx) => (
-                  <a
-                    key={idx}
-                    href={`/${encodeURIComponent(rel.target_slug)}`}
-                    className="word-pill"
-                  >
-                    [{rel.target_display} &rarr; {entry.kata}]
-                  </a>
-                ))}
+            )}
+
+            {varianList.length > 0 && (
+              <div>
+                <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                  BENTUK TIDAK BAKU / VARIAN EJAAN (TERHUBUNG DUA ARAH):
+                </div>
+                <div className="pill-grid">
+                  {varianList.map((rel, idx) => (
+                    <a
+                      key={idx}
+                      href={`/${encodeURIComponent(rel.target_slug)}`}
+                      className="word-pill"
+                    >
+                      {rel.target_display} &rarr; {entry.kata}
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </section>
-      )}
+            )}
+          </section>
+        )}
 
       {entry.rhyme_suffix && (
         <section className="section-block">
@@ -350,14 +358,14 @@ export default async function KataPage({ params, searchParams }: PageProps) {
               className="word-pill"
               style={{ fontSize: "12px", fontWeight: 700 }}
             >
-              [BUKA PENCARI SAJAK -{entry.rhyme_suffix.toUpperCase()} &rarr;]
+              BUKA PENCARI SAJAK -{entry.rhyme_suffix.toUpperCase()} &rarr;
             </a>
           </div>
           {entry.rhymes.length > 0 ? (
             <div className="pill-grid">
               {entry.rhymes.map((r) => (
                 <a key={r.slug} href={`/${encodeURIComponent(r.slug)}`} className="word-pill">
-                  [{r.kata}]
+                  {r.kata}
                 </a>
               ))}
             </div>
@@ -365,7 +373,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             <p style={{ fontSize: "14px" }}>
               Lihat daftar lengkap kata berakhiran{" "}
               <a href={`/rima/${encodeURIComponent(entry.rhyme_suffix)}`}>
-                [-{entry.rhyme_suffix}]
+                -{entry.rhyme_suffix}
               </a>
               .
             </p>

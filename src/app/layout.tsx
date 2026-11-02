@@ -1,122 +1,158 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Image from 'next/image'
+import Image from "next/image";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "KBBI VI - Kamus Besar Bahasa Indonesia Edisi Keenam (v6.1.0)",
-    template: "%s | KBBI VI - Kamus Besar Bahasa Indonesia Resmi",
+    default: SITE_TITLE,
+    // Jangan memakai kata "Resmi": situs ini adalah cermin independen dari
+    // data KBBI VI, bukan layanan resmi Badan Pengembangan dan Pembinaan Bahasa.
+    template: "%s | KBBI VI",
   },
   description:
-    "Kamus Besar Bahasa Indonesia Edisi VI (v6.1.0) tercepat tanpa iklan: 194.000+ entri, pelafalan, etimologi, bidang ilmu, pohon morfologi, ensiklopedia imbuhan, rima akhir, dan cek kata baku vs tidak baku.",
+    "Kamus Besar Bahasa Indonesia Edisi VI: 194.000+ entri, arti kata, pelafalan, etimologi, morfologi, imbuhan, rima, dan kata baku.",
+  applicationName: "KBBI VI",
+  authors: [{ name: "KBBI VI" }],
+  creator: "KBBI VI",
+  publisher: "KBBI VI",
+  category: "reference",
+  keywords: [
+    "KBBI",
+    "KBBI VI",
+    "Kamus Besar Bahasa Indonesia",
+    "kamus daring",
+    "arti kata",
+    "ejaan baku",
+    "kata baku",
+    "etimologi",
+    "rima",
+    "imbuhan",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description:
+      "Kamus Besar Bahasa Indonesia Edisi VI dengan lebih dari 194.000 entri: arti kata, ejaan baku, etimologi, morfologi, dan rima.",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: SITE_TITLE,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description:
+      "Kamus Besar Bahasa Indonesia Edisi VI dengan lebih dari 194.000 entri: arti kata, ejaan baku, etimologi, morfologi, dan rima.",
+    images: [DEFAULT_OG_IMAGE],
+  },
   icons: {
     icon: "/Flag_of_Indonesia.svg.webp",
     apple: "/Flag_of_Indonesia.svg.webp",
   },
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1e3a8a",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
       <body>
-        <main className="shell">
-          <header className="topbar">
-            <div style={{ background: "black", color: "white", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", padding: "5px" }}>
-              <a
-                href="/"
-                className="brand reverse"
-                style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}
-              >
-                KBBI VI
-                <Image
-                  src="/Flag_of_Indonesia.svg.webp"
-                  width={20}
-                  height={15}
-                  alt="Flag of Indonesia"
-                />
+        <a href="#main" className="skip-link">
+          Lewati ke konten utama
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
+        />
+        <header className="top-navbar">
+          <div className="top-navbar-inner">
+            <a href="/" className="brand-logo">
+              <span className="brand-badge">KBBI VI</span>
+              <Image
+                src="/Flag_of_Indonesia.svg.webp"
+                width={20}
+                height={15}
+                alt="Bendera Indonesia"
+              />
+              <span className="brand-meta">Edisi Keenam</span>
+            </a>
+
+            <nav aria-label="Navigasi Kamus" className="nav-links">
+              <a href="/" className="nav-pill">
+                Kamus
               </a>
-              <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "12px", fontWeight: 700 }}>
-                v6.1.0 &middot; Kamus Besar Bahasa Indonesia
-              </span>
-            </div>
-            <span style={{ fontFamily: "ui-monospace, monospace", fontSize: "12px" }}>
-              [ / ] Tekan untuk cari &middot; 194.000+ Entri
-            </span>
-          </header>
-
-          <nav
-            aria-label="Navigasi Kamus"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "6px",
-              paddingBottom: "12px",
-              marginBottom: "16px",
-              borderBottom: "1px solid #000",
-            }}
-          >
-            <a href="/" className="word-pill" style={{ fontWeight: 700 }}>
-              1. KAMUS
-            </a>
-            <a href="/baku" className="word-pill" style={{ fontWeight: 700 }}>
-              2. BAKU VS TIDAK BAKU
-            </a>
-            <a href="/rima" className="word-pill" style={{ fontWeight: 700 }}>
-              3. RIMA / SAJAK
-            </a>
-            <a href="/bidang" className="word-pill" style={{ fontWeight: 700 }}>
-              4. BIDANG ILMU
-            </a>
-            <a href="/imbuhan" className="word-pill" style={{ fontWeight: 700 }}>
-              5. IMBUHAN &amp; KAIDAH
-            </a>
-            <a href="/kelas" className="word-pill" style={{ fontWeight: 700 }}>
-              6. KELAS KATA
-            </a>
-            <a href="/tentang-kamus" className="word-pill" style={{ fontWeight: 700 }}>
-              7. TENTANG KAMUS
-            </a>
-          </nav>
-
-          {children}
-
-          <footer
-            style={{
-              borderTop: "3px double #000",
-              marginTop: "32px",
-              paddingTop: "12px",
-              fontSize: "12px",
-              fontFamily: "ui-monospace, monospace",
-              display: "flex",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "8px",
-            }}
-          >
-            <span>
-              KBBI Edisi VI (v6.1.0) &middot; Lapor masalah:{" "}
-              <a href="mailto:bint.rahmatullah@gmail.com">bint.rahmatullah@gmail.com</a>
-            </span>
-            <div>
-              <a href="/tentang-kamus" style={{ marginRight: "10px" }}>
-                Tentang Kamus
-              </a>
-              <a href="/baku" style={{ marginRight: "10px" }}>
+              <a href="/baku" className="nav-pill">
                 Baku vs Tidak Baku
               </a>
-              <a href="/imbuhan" style={{ marginRight: "10px" }}>
-                Panduan Imbuhan
+              <a href="/rima" className="nav-pill">
+                Rima / Sajak
               </a>
-              <a href="/rima" style={{ marginRight: "10px" }}>
-                Sajak &amp; Rima
-              </a>
-              <a href="/bidang" style={{ marginRight: "10px" }}>
+              <a href="/bidang" className="nav-pill">
                 Bidang Ilmu
               </a>
-              <a href="/sitemap.xml">Sitemap XML</a>
-            </div>
-          </footer>
+              <a href="/imbuhan" className="nav-pill">
+                Imbuhan
+              </a>
+              <a href="/kelas" className="nav-pill">
+                Kelas Kata
+              </a>
+              <a href="/tentang-kamus" className="nav-pill">
+                Tentang
+              </a>
+            </nav>
+
+            <span className="nav-shortcut">
+              Tekan <kbd>/</kbd> untuk mencari &middot; 194.000+ entri
+            </span>
+          </div>
+        </header>
+
+        <main id="main" className="app-shell">
+          {children}
         </main>
+
+        <footer className="site-footer" style={{ paddingTop: 0 }}>
+          <div
+            className="site-footer-inner"
+            style={{ maxWidth: "960px", margin: "0 auto", padding: "18px 20px 28px" }}
+          >
+            <span>
+              KBBI Edisi VI &middot; Lapor masalah:{" "}
+              <a href="mailto:bint.rahmatullah@gmail.com">bint.rahmatullah@gmail.com</a>
+            </span>
+            <nav aria-label="Tautan footer" className="footer-links">
+              <a href="/tentang-kamus">Tentang Kamus</a>
+              <a href="/baku">Baku vs Tidak Baku</a>
+              <a href="/imbuhan">Panduan Imbuhan</a>
+              <a href="/rima">Sajak &amp; Rima</a>
+              <a href="/bidang">Bidang Ilmu</a>
+              <a href="/sitemap.xml">Sitemap XML</a>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );

@@ -40,10 +40,10 @@ export default function NotFoundPage() {
     const prefix2 = clean.slice(0, 2);
 
     fetch(`/shards/${encodeURIComponent(prefix2)}.json`)
-      .then((res) => (res.ok ? (res.json() as Promise<ShardSuggestion[]>) : []))
-      .then((data) => {
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: unknown) => {
         if (Array.isArray(data)) {
-          setSuggestions(data.slice(0, 12));
+          setSuggestions((data as ShardSuggestion[]).slice(0, 12));
         }
       })
       .catch(() => {
@@ -55,25 +55,15 @@ export default function NotFoundPage() {
     <article>
       <SearchBox defaultValue={rawSegment} />
 
-      <div className="baku-banner" role="alert" style={{ borderWidth: "3px" }}>
-        <div
-          style={{
-            fontFamily: "ui-monospace, monospace",
-            fontSize: "12px",
-            marginBottom: "4px",
-          }}
-        >
-          STATUS HTTP 404 &middot; ENTRI ATAU HALAMAN TIDAK DITEMUKAN
-        </div>
+      <div className="baku-banner" role="alert">
         <h1 style={{ fontSize: "24px", fontWeight: 900, textTransform: "uppercase" }}>
           {rawSegment
             ? `ENTRI "${rawSegment.toUpperCase()}" BELUM TERDAFTAR`
             : "HALAMAN TIDAK DITEMUKAN"}
         </h1>
         <p style={{ fontSize: "14px", fontWeight: 400, marginTop: "6px" }}>
-          Kata atau alamat URL yang Anda tuju tidak ditemukan secara persis di tabel utama. Gunakan
-          rekomendasi ejaan terdekat, telusuri komponen kata dasarnya, atau pilih salah satu indeks
-          di bawah ini.
+          Kata atau alamat yang Anda tuju tidak ditemukan di kamus. Gunakan rekomendasi ejaan
+          terdekat, telusuri komponen kata dasarnya, atau pilih salah satu indeks di bawah ini.
         </p>
       </div>
 
@@ -85,7 +75,7 @@ export default function NotFoundPage() {
           <div className="pill-grid">
             {wordTokens.map((tok) => (
               <a key={tok} href={`/${encodeURIComponent(tok)}`} className="btn btn-outline">
-                [CARI LEMA: {tok.toUpperCase()} &rarr;]
+                CARI LEMA: {tok.toUpperCase()} &rarr;
               </a>
             ))}
           </div>
@@ -146,7 +136,7 @@ export default function NotFoundPage() {
             "rima",
           ].map((w) => (
             <a key={w} href={`/${encodeURIComponent(w)}`} className="word-pill">
-              [{w}]
+              {w}
             </a>
           ))}
         </div>
@@ -157,7 +147,7 @@ export default function NotFoundPage() {
         <div className="pill-grid">
           {AFFIX_HUBS.map((h) => (
             <a key={h.slug} href={`/imbuhan/${h.slug}`} className="word-pill">
-              [{h.label}]
+              {h.label}
             </a>
           ))}
         </div>
@@ -172,11 +162,11 @@ export default function NotFoundPage() {
               href={`/bidang/${encodeURIComponent(dom.code)}`}
               className="word-pill"
             >
-              [{dom.label}]
+              {dom.label}
             </a>
           ))}
           <a href="/bidang" className="word-pill" style={{ fontWeight: 700 }}>
-            [SEMUA BIDANG &rarr;]
+            SEMUA BIDANG &rarr;
           </a>
         </div>
       </section>

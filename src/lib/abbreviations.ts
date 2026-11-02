@@ -1,5 +1,5 @@
 /**
- * Complete KBBI VI (v6.1.0) Lexicographical & Categorical Glossary
+ * Complete KBBI VI Lexicographical & Categorical Glossary
  */
 
 export const WORD_CLASS_MAP: Record<string, string> = {
@@ -134,8 +134,10 @@ export const DOMAIN_TAG_MAP: Record<string, string> = {
   "kimia": "Kimia",
   "kom": "Ilmu Komunikasi",
   "komunikasi": "Ilmu Komunikasi",
-  "komp": "Komputer",
-  "komputer": "Komputer",
+  // Data KBBI memakai kode "Komp"/"Komputer" untuk istilah TI; satukan agar
+  // /bidang/ti tidak kosong.
+  "komp": "Teknologi Informasi & Informatika",
+  "komputer": "Teknologi Informasi & Informatika",
   "kos": "Kosmologi / Tata Rias",
   "kris": "Agama Kristen",
   "lay": "Pelayaran",
@@ -282,7 +284,6 @@ export const CANONICAL_DOMAINS: Array<{ code: string; label: string }> = [
   { code: "kap", label: "Perkapalan" },
   { code: "kes", label: "Kesehatan" },
   { code: "kom", label: "Ilmu Komunikasi" },
-  { code: "komp", label: "Komputer" },
   { code: "kos", label: "Kosmologi / Tata Rias" },
   { code: "lay", label: "Pelayaran" },
   { code: "lgk", label: "Lingkungan" },
@@ -314,13 +315,13 @@ export const CANONICAL_DOMAINS: Array<{ code: string; label: string }> = [
 ];
 
 export const WORD_CLASS_HUBS: Array<{ slug: string; label: string; desc: string }> = [
-  { slug: "nomina", label: "Nomina / Kata Benda [n]", desc: "Kata yang mengacu pada benda, manusia, konsep, atau pengertian abstrak." },
-  { slug: "verba", label: "Verba / Kata Kerja [v]", desc: "Kata yang menyatakan perbuatan, tindakan, proses, atau keadaan." },
-  { slug: "adjektiva", label: "Adjektiva / Kata Sifat [a]", desc: "Kata yang menerangkan nomina dan menyatakan sifat atau keadaan." },
-  { slug: "adverbia", label: "Adverbia / Kata Keterangan [adv]", desc: "Kata yang memberikan keterangan pada verba, adjektiva, atau kalimat." },
-  { slug: "numeralia", label: "Numeralia / Kata Bilangan [num]", desc: "Kata yang dipakai untuk menghitung banyaknya wujud atau urutan." },
-  { slug: "pronomina", label: "Pronomina / Kata Ganti [pron]", desc: "Kata yang dipakai untuk menggantikan orang atau benda." },
-  { slug: "partikel", label: "Partikel / Kata Tugas [p]", desc: "Kata depan, konjungsi, interjeksi, dan penegas." },
+  { slug: "nomina", label: "Nomina / Kata Benda", desc: "Kata yang mengacu pada benda, manusia, konsep, atau pengertian abstrak." },
+  { slug: "verba", label: "Verba / Kata Kerja", desc: "Kata yang menyatakan perbuatan, tindakan, proses, atau keadaan." },
+  { slug: "adjektiva", label: "Adjektiva / Kata Sifat", desc: "Kata yang menerangkan nomina dan menyatakan sifat atau keadaan." },
+  { slug: "adverbia", label: "Adverbia / Kata Keterangan", desc: "Kata yang memberikan keterangan pada verba, adjektiva, atau kalimat." },
+  { slug: "numeralia", label: "Numeralia / Kata Bilangan", desc: "Kata yang dipakai untuk menghitung banyaknya wujud atau urutan." },
+  { slug: "pronomina", label: "Pronomina / Kata Ganti", desc: "Kata yang dipakai untuk menggantikan orang atau benda." },
+  { slug: "partikel", label: "Partikel / Kata Tugas", desc: "Kata depan, konjungsi, interjeksi, dan penegas." },
   { slug: "bentuk-terikat", label: "Bentuk Terikat / Imbuhan", desc: "Morfem terikat, prefiks, infiks, sufiks, dan konfiks." },
 ];
 
@@ -449,6 +450,8 @@ export const INLINE_ABBR_MAP: Array<[RegExp, string]> = [
   [/\btt\b/g, "tentang"],
   [/\bdr\b/g, "dari"],
   [/\bkp\b/g, "kependekan dari"],
+  [/\bkpd\b/g, "kepada"],
+  [/\btsb\b/g, "tersebut"],
   [/\bki\b/g, "(kiasan)"],
   [/\bcak\b/g, "(ragam cakapan)"],
   [/\bark\b/g, "(arkais)"],
@@ -493,6 +496,31 @@ export function expandWordClass(tag: string): string {
 export function expandDomainTag(tag: string): string {
   const clean = tag.trim().toLowerCase();
   return DOMAIN_TAG_MAP[clean] || tag.trim();
+}
+
+/**
+ * Semua kode bidang yang memetakan ke satu label yang sama, mis.
+ * "Astronomi" -> ["astron", "astro", "astronomi"]. Dipakai agar URL
+ * /bidang/astronomi dan /bidang/astron menghasilkan himpunan entri yang sama
+ * (dan /bidang/astrol tidak ikut tercampur).
+ */
+const DOMAIN_EXTRA_ALIASES: Record<string, string[]> = {
+  "teknologi informasi & informatika": [
+    "komp",
+    "komputer",
+    "if",
+    "informatika",
+    "ti",
+    "teknologi informasi",
+  ],
+};
+
+export function resolveDomainAliases(expanded: string): string[] {
+  const target = expanded.trim().toLowerCase();
+  const codes = Object.entries(DOMAIN_TAG_MAP)
+    .filter(([, label]) => label.trim().toLowerCase() === target)
+    .map(([code]) => code);
+  return Array.from(new Set([...codes, ...(DOMAIN_EXTRA_ALIASES[target] || [])]));
 }
 
 /**

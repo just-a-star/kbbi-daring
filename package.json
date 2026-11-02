@@ -1,25 +1,30 @@
 {
-  "name": "kbbi-v6-monochrome",
-  "version": "2.0.0",
+  "name": "kbbi-v6-editorial-hyperdrive",
+  "version": "5.0.0",
   "private": true,
-  "description": "Ultra-fast, zero-bloat monochrome KBBI VI (v6.1.0) dictionary on Next.js 16 App Router + OpenNext Cloudflare Workers/Pages + Cloudflare D1 (FTS5 + Trigram)",
+  "description": "Complete KBBI VI (v6.1.0) Dictionary on Next.js 16 App Router + OpenNext Cloudflare + Cloudflare Hyperdrive (PostgreSQL) + Workers KV + Static Edge Shards + Formal Editorial UI",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "cf:build": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && wrangler dev",
-    "deploy": "opennextjs-cloudflare build && wrangler deploy",
-    "d1:schema": "wrangler d1 execute kbbi-v6-db --local --file=./schema/d1_schema.sql",
-    "d1:schema:prod": "wrangler d1 execute kbbi-v6-db --remote --file=./schema/d1_schema.sql",
-    "etl": "python3 ./scripts/etl_csv_to_d1.py --input ./data/kbbi_v6.1.0_full.csv --out-dir ./build_sql --shards-dir ./public/shards",
-    "etl:sample": "python3 ./scripts/etl_csv_to_d1.py --input ./data/kbbi_v6.1.0_sample.csv --out-dir ./build_sql --shards-dir ./public/shards",
-    "d1:seed:local": "wrangler d1 execute kbbi-v6-db --local --file=./build_sql/seed_0001.sql",
-    "d1:seed:prod": "wrangler d1 execute kbbi-v6-db --remote --file=./build_sql/seed_0001.sql",
-    "d1:seed:local:fast": "bash ./scripts/seed_local.sh"
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "etl": "python3 ./scripts/etl_csv_to_postgres.py --input ./data/kbbi_v6.1.0_full.csv --out-dir ./build_sql --shards-dir ./public/shards --kv-out ./build_kv/kv_seed.json",
+    "etl:sample": "python3 ./scripts/etl_csv_to_postgres.py --input ./data/kbbi_v6.1.0_sample.csv --out-dir ./build_sql --shards-dir ./public/shards --kv-out ./build_kv/kv_seed.json",
+    "fallback:refresh": "python3 ./scripts/refresh_fallback_corpus.py --out ./src/lib/fallback-corpus.json",
+    "pg:schema": "bash scripts/psql.sh -v ON_ERROR_STOP=1 -f ./schema/postgres_schema.sql",
+    "pg:seed": "bash scripts/psql.sh -v ON_ERROR_STOP=1 -f ./migrations/postgres_seed.sql",
+    "pg:verify": "bash scripts/psql.sh -v ON_ERROR_STOP=1 -f ./schema/verify_indexes.sql",
+    "hyperdrive:list": "wrangler hyperdrive list",
+    "kv:seed:local": "wrangler kv bulk put ./build_kv/kv_seed.json --binding=KBBI_KV --local",
+    "kv:seed:prod": "wrangler kv bulk put ./build_kv/kv_seed.json --binding=KBBI_KV --remote",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "next": "^16.3.0",
+    "pg": "^8.13.3",
+    "pg-cloudflare": "^1.4.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
@@ -27,6 +32,7 @@
     "@cloudflare/workers-types": "^5.20261019.1",
     "@opennextjs/cloudflare": "^1.6.0",
     "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.11",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.8.2",
@@ -48,8 +54,8 @@
     "@tootallnate/once": "^3.0.1"
   },
   "allowScripts": {
+    "esbuild": true,
     "sharp": true,
-    "esbuild@0.25.12": true,
-    "workerd@1.20261012.1": true
+    "workerd": true
   }
 }

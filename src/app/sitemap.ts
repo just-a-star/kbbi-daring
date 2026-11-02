@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { AFFIX_HUBS, CANONICAL_DOMAINS, WORD_CLASS_HUBS } from "@/lib/abbreviations";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://kbbi6.id";
+  const baseUrl = "https://kamusdaring.web.id";
+  const lastModified = new Date("2026-11-02T00:00:00+07:00");
   const coreWords = [
     "aba",
     "tentang",
@@ -29,19 +30,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const entries: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1.0 },
-    { url: `${baseUrl}/tentang-kamus`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${baseUrl}/baku`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/rima`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/bidang`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/imbuhan`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/kelas`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
+    { url: baseUrl, lastModified, changeFrequency: "weekly", priority: 1.0 },
+    { url: `${baseUrl}/tentang-kamus`, lastModified, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${baseUrl}/baku`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/rima`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/bidang`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/imbuhan`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/kelas`, lastModified, changeFrequency: "weekly", priority: 0.9 },
   ];
 
   for (const w of coreWords) {
     entries.push({
       url: `${baseUrl}/${w}`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
     });
@@ -50,7 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const h of AFFIX_HUBS) {
     entries.push({
       url: `${baseUrl}/imbuhan/${h.slug}`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     });
@@ -59,7 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const c of WORD_CLASS_HUBS) {
     entries.push({
       url: `${baseUrl}/kelas/${c.slug}`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     });
@@ -68,7 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const dom of CANONICAL_DOMAINS) {
     entries.push({
       url: `${baseUrl}/bidang/${encodeURIComponent(dom.code)}`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     });

@@ -1,39 +1,54 @@
+import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import SensePreview from "@/components/SensePreview";
-import { getD1Database } from "@/lib/cloudflare";
 import { getEntriesByBidang } from "@/lib/db";
 import { CANONICAL_DOMAINS, resolveDomainQuery } from "@/lib/abbreviations";
+import { pageMetadata } from "@/lib/seo";
 
 interface BidangTagProps {
   params: Promise<{ tag: string }>;
   searchParams: Promise<{ page?: string }>;
 }
 
-export async function generateMetadata({ params }: BidangTagProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: BidangTagProps): Promise<Metadata> {
   const { tag } = await params;
+  const { page } = await searchParams;
   const resolved = resolveDomainQuery(tag);
-  return {
-    title: `Istilah Bidang ${resolved.expanded} (${resolved.code.toUpperCase()}) — KBBI VI`,
-    description: `Daftar lengkap kosakata dan istilah teknis dalam bidang ${resolved.expanded} menurut Kamus Besar Bahasa Indonesia Edisi VI (v6.1.0).`,
-  };
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
+  return pageMetadata({
+    title: `Istilah Bidang ${resolved.expanded} (${resolved.code.toUpperCase()})`,
+    description: `Daftar lengkap kosakata dan istilah teknis dalam bidang ${resolved.expanded} menurut Kamus Besar Bahasa Indonesia Edisi VI.`,
+    path: `/bidang/${encodeURIComponent(resolved.code)}${currentPage > 1 ? `?page=${currentPage}` : ""}`,
+  });
 }
 
 export default async function BidangTagPage({ params, searchParams }: BidangTagProps) {
   const { tag } = await params;
   const { page } = await searchParams;
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
-  const db = await getD1Database();
-  const data = await getEntriesByBidang(db, tag, currentPage, 15);
+  const data = await getEntriesByBidang(tag, currentPage, 15);
+
+  if (tag !== data.tag) {
+    permanentRedirect(`/bidang/${encodeURIComponent(data.tag)}`);
+  }
 
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
-        INDEKS ISTILAH BIDANG ILMU: <u>{data.expanded.toUpperCase()}</u> [Kode:{" "}
-        {data.tag.toUpperCase()}] ({data.totalItems} entri ditemukan)
-      </div>
+      <Breadcrumbs
+        items={[
+          { name: "Beranda", href: "/" },
+          { name: "Bidang Ilmu", href: "/bidang" },
+          { name: data.expanded },
+        ]}
+      />
+      <h1 className="baku-banner">
+        INDEKS ISTILAH BIDANG ILMU: <u>{data.expanded.toUpperCase()}</u> ({data.totalItems}{" "}
+        entri ditemukan)
+      </h1>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
         <h2 className="section-title">JELAJAHI BIDANG ILMU LAINNYA</h2>
@@ -48,17 +63,18 @@ export default async function BidangTagPage({ params, searchParams }: BidangTagP
                 href={`/bidang/${encodeURIComponent(dom.code)}`}
                 className="word-pill"
                 style={{
-                  background: isActive ? "#000" : "#FFF",
-                  color: isActive ? "#FFF" : "#000",
-                  fontWeight: isActive ? 800 : 400,
+                  background: isActive ? "var(--brand-navy)" : "var(--bg-card)",
+                  color: isActive ? "#FFFFFF" : "var(--text-secondary)",
+                  borderColor: isActive ? "var(--brand-navy)" : "var(--border-soft)",
+                  fontWeight: isActive ? 700 : 500,
                 }}
               >
-                [{dom.label}]
+                {dom.label}
               </a>
             );
           })}
           <a href="/bidang" className="word-pill" style={{ fontWeight: 700 }}>
-            [SEMUA BIDANG &rarr;]
+            SEMUA BIDANG &rarr;
           </a>
         </div>
       </section>
@@ -78,7 +94,7 @@ export default async function BidangTagPage({ params, searchParams }: BidangTagP
         {data.items.length > 0 ? (
           <div style={{ display: "grid", gap: "10px" }}>
             {data.items.map((item) => (
-              <div key={item.slug} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+              <div key={item.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
                   <strong>
                     <a href={`/${encodeURIComponent(item.slug)}`}>{item.kata.toUpperCase()}</a>
@@ -92,14 +108,14 @@ export default async function BidangTagPage({ params, searchParams }: BidangTagP
             ))}
           </div>
         ) : (
-          <div style={{ border: "1px solid #000", padding: "12px", fontSize: "14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px", fontSize: "14px" }}>
             Belum ada entri untuk bidang <strong>{data.expanded}</strong> di sampel lokal saat ini.
             Coba pilih bidang populer seperti{" "}
-            <a href="/bidang/astron">[Astronomi]</a>,{" "}
-            <a href="/bidang/pendidikan">[Pendidikan]</a>,{" "}
-            <a href="/bidang/hukum">[Hukum]</a>,{" "}
-            <a href="/bidang/ti">[Teknologi Informasi]</a>, atau{" "}
-            <a href="/bidang/dok">[Kedokteran]</a>.
+            <a href="/bidang/astron">Astronomi</a>,{" "}
+            <a href="/bidang/pendidikan">Pendidikan</a>,{" "}
+            <a href="/bidang/hukum">Hukum</a>,{" "}
+            <a href="/bidang/ti">Teknologi Informasi</a>, atau{" "}
+            <a href="/bidang/dok">Kedokteran</a>.
           </div>
         )}
       </section>

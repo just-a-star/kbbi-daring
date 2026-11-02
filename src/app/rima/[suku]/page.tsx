@@ -1,9 +1,11 @@
+import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import SensePreview from "@/components/SensePreview";
-import { getD1Database } from "@/lib/cloudflare";
 import { getEntriesByRhyme } from "@/lib/db";
+import { pageMetadata } from "@/lib/seo";
 
 interface RimaProps {
   params: Promise<{ suku: string }>;
@@ -31,29 +33,42 @@ const POPULAR_RHYMES = [
   "at",
 ];
 
-export async function generateMetadata({ params }: RimaProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: RimaProps): Promise<Metadata> {
   const { suku } = await params;
+  const { page } = await searchParams;
   const clean = decodeURIComponent(suku).replace(/^-/, "");
-  return {
-    title: `Kata Berima Akhir -${clean} (Pencari Sajak & Puisi KBBI VI)`,
-    description: `Daftar lengkap kata bahasa Indonesia dengan persamaan bunyi suku kata akhir -${clean} dalam KBBI Edisi VI (v6.1.0) untuk penulisan puisi, pantun, dan lirik.`,
-  };
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
+  return pageMetadata({
+    title: `Kata Berima Akhir -${clean} (Pencari Sajak & Puisi)`,
+    description: `Daftar lengkap kata bahasa Indonesia dengan persamaan bunyi suku kata akhir -${clean} dalam KBBI Edisi VI untuk penulisan puisi, pantun, dan lirik.`,
+    path: `/rima/${encodeURIComponent(clean.toLowerCase())}${currentPage > 1 ? `?page=${currentPage}` : ""}`,
+  });
 }
 
 export default async function RimaSukuPage({ params, searchParams }: RimaProps) {
   const { suku } = await params;
   const { page } = await searchParams;
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
-  const db = await getD1Database();
-  const data = await getEntriesByRhyme(db, suku, currentPage, 15);
+  const data = await getEntriesByRhyme(suku, currentPage, 15);
+
+  if (suku !== data.suku) {
+    permanentRedirect(`/rima/${encodeURIComponent(data.suku)}`);
+  }
 
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
+      <Breadcrumbs
+        items={[
+          { name: "Beranda", href: "/" },
+          { name: "Rima / Sajak", href: "/rima" },
+          { name: `-${data.suku}` },
+        ]}
+      />
+      <h1 className="baku-banner">
         PENCARI RIMA &amp; SAJAK SUKU KATA AKHIR: <u>-{data.suku.toUpperCase()}</u> (
         {data.totalItems} kata ditemukan)
-      </div>
+      </h1>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
         <h2 className="section-title">PILIH RIMA SUKU KATA AKHIR POPULER</h2>
@@ -64,12 +79,13 @@ export default async function RimaSukuPage({ params, searchParams }: RimaProps) 
               href={`/rima/${r}`}
               className="word-pill"
               style={{
-                background: r === data.suku ? "#000" : "#FFF",
-                color: r === data.suku ? "#FFF" : "#000",
-                fontWeight: r === data.suku ? 800 : 400,
+                background: r === data.suku ? "var(--brand-navy)" : "var(--bg-card)",
+                color: r === data.suku ? "#FFFFFF" : "var(--text-secondary)",
+                borderColor: r === data.suku ? "var(--brand-navy)" : "var(--border-soft)",
+                fontWeight: r === data.suku ? 700 : 500,
               }}
             >
-              [-{r}]
+              -{r}
             </a>
           ))}
         </div>
@@ -90,7 +106,7 @@ export default async function RimaSukuPage({ params, searchParams }: RimaProps) 
         {data.items.length > 0 ? (
           <div style={{ display: "grid", gap: "10px" }}>
             {data.items.map((item) => (
-              <div key={item.slug} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+              <div key={item.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
                   <strong>
                     <a href={`/${encodeURIComponent(item.slug)}`}>{item.kata.toUpperCase()}</a>
@@ -104,10 +120,10 @@ export default async function RimaSukuPage({ params, searchParams }: RimaProps) 
             ))}
           </div>
         ) : (
-          <div style={{ border: "1px solid #000", padding: "12px", fontSize: "14px" }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px", fontSize: "14px" }}>
             Belum ada lema berakhiran <strong>-{data.suku}</strong> pada sampel aktif. Silakan pilih
-            suku kata rima populer di atas (seperti <a href="/rima/tas">[-tas]</a>,{" "}
-            <a href="/rima/ang">[-ang]</a>, atau <a href="/rima/an">[-an]</a>).
+            suku kata rima populer di atas (seperti <a href="/rima/tas">-tas</a>,{" "}
+            <a href="/rima/ang">-ang</a>, atau <a href="/rima/an">-an</a>).
           </div>
         )}
       </section>

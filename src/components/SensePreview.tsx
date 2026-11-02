@@ -9,8 +9,7 @@ interface SensePreviewProps {
 
 /**
  * Merender daftar makna pada kartu indeks (/bidang, /rima, /imbuhan, /kelas, /baku)
- * secara rapi, tanpa tanda kurung kosong `[]`, tanpa ekor `| [Nomina...]`, dan
- * menampilkan label Kelas Kata dalam kotak merah (`.tag-kelas`) agar mudah dibaca.
+ * secara rapi dan menampilkan label kelas kata agar mudah dibaca.
  */
 export default function SensePreview({
   kata,
@@ -41,7 +40,7 @@ export default function SensePreview({
                 marginRight: "6px",
               }}
             >
-              [{s.posLabel}]
+              {s.posLabel}
             </span>
           )}
           {s.bidangLabel && (
@@ -53,7 +52,7 @@ export default function SensePreview({
                 marginRight: "6px",
               }}
             >
-              [{s.bidangLabel}]
+              {s.bidangLabel}
             </span>
           )}
           <span>{s.text}</span>

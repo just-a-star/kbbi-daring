@@ -1,42 +1,57 @@
+import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import SensePreview from "@/components/SensePreview";
-import { getD1Database } from "@/lib/cloudflare";
 import { getEntriesByKelas } from "@/lib/db";
 import { WORD_CLASS_HUBS } from "@/lib/abbreviations";
+import { pageMetadata } from "@/lib/seo";
 
 interface KelasProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ page?: string }>;
 }
 
-export async function generateMetadata({ params }: KelasProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: KelasProps): Promise<Metadata> {
   const { slug } = await params;
+  const { page } = await searchParams;
   const decoded = decodeURIComponent(slug);
-  return {
-    title: `Daftar Kata Kelas ${decoded.toUpperCase()} — KBBI VI`,
-    description: `Daftar lengkap lema berkelas kata ${decoded} dalam Kamus Besar Bahasa Indonesia Edisi VI (v6.1.0).`,
-  };
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
+  return pageMetadata({
+    title: `Daftar Kata Kelas ${decoded.toUpperCase()}`,
+    description: `Daftar lengkap lema berkelas kata ${decoded} dalam Kamus Besar Bahasa Indonesia Edisi VI.`,
+    path: `/kelas/${encodeURIComponent(decoded.toLowerCase())}${currentPage > 1 ? `?page=${currentPage}` : ""}`,
+  });
 }
 
 export default async function KelasDetailPage({ params, searchParams }: KelasProps) {
   const { slug } = await params;
   const { page } = await searchParams;
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
-  const db = await getD1Database();
-  const data = await getEntriesByKelas(db, slug, currentPage, 15);
+  const data = await getEntriesByKelas(slug, currentPage, 15);
+
+  if (slug !== data.slug) {
+    permanentRedirect(`/kelas/${encodeURIComponent(data.slug)}`);
+  }
 
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
+      <Breadcrumbs
+        items={[
+          { name: "Beranda", href: "/" },
+          { name: "Kelas Kata", href: "/kelas" },
+          { name: data.slug.toUpperCase() },
+        ]}
+      />
+      <h1 className="baku-banner">
         INDEKS KELAS KATA KBBI VI:{" "}
         <span className="tag-kelas" style={{ fontSize: "16px" }}>
-          [{data.slug.toUpperCase()}]
+          {data.slug.toUpperCase()}
         </span>{" "}
         ({data.totalItems} entri ditemukan)
-      </div>
+      </h1>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
         <h2 className="section-title">PILIH KELAS KATA LAINNYA</h2>
@@ -54,7 +69,7 @@ export default async function KelasDetailPage({ params, searchParams }: KelasPro
                   fontWeight: 800,
                 }}
               >
-                [{c.label}]
+                {c.label}
               </a>
             );
           })}
@@ -75,10 +90,12 @@ export default async function KelasDetailPage({ params, searchParams }: KelasPro
         </h2>
         <div style={{ display: "grid", gap: "10px" }}>
           {data.items.map((item) => (
-            <div key={item.slug} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+            <div key={item.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap" }}>
                 <strong>
-                  <a href={`/${encodeURIComponent(item.slug)}`}>{item.kata.toUpperCase()}</a>
+                  <a href={`/${encodeURIComponent(item.slug)}`}>
+                    {(item.kata || item.slug).toUpperCase()}
+                  </a>
                 </strong>
                 <span className="syllables" style={{ fontSize: "14px" }}>
                   {item.syllables}

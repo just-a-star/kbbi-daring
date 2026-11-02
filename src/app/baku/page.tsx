@@ -1,33 +1,46 @@
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import SensePreview from "@/components/SensePreview";
-import { getD1Database } from "@/lib/cloudflare";
 import { getBakuPairsList, slugify } from "@/lib/db";
-
-export const metadata: Metadata = {
-  title: "Daftar Kata Baku vs Tidak Baku Lengkap (KBBI VI v6.1.0)",
-  description:
-    "Tabel perbandingan kata baku dan tidak baku dalam Kamus Besar Bahasa Indonesia (KBBI) Edisi Keenam (v6.1.0): apotek vs apotik, analisis vs analisa, praktik vs praktek.",
-};
+import { pageMetadata } from "@/lib/seo";
 
 interface BakuIndexProps {
   searchParams: Promise<{ q?: string; page?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: BakuIndexProps): Promise<Metadata> {
+  const { q, page } = await searchParams;
+  const filterQuery = (q || "").trim();
+  const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
+  const canonicalPath = filterQuery
+    ? "/baku"
+    : currentPage > 1
+      ? `/baku?page=${currentPage}`
+      : "/baku";
+  return pageMetadata({
+    title: "Daftar Kata Baku vs Tidak Baku Lengkap",
+    description:
+      "Tabel perbandingan kata baku dan tidak baku dalam Kamus Besar Bahasa Indonesia (KBBI) Edisi Keenam: apotek vs apotik, analisis vs analisa, praktik vs praktek.",
+    path: canonicalPath,
+    noindex: Boolean(filterQuery),
+  });
 }
 
 export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
   const { q, page } = await searchParams;
   const filterQuery = (q || "").trim();
   const currentPage = Math.max(1, parseInt(page || "1", 10) || 1);
-  const db = await getD1Database();
-  const paged = await getBakuPairsList(db, filterQuery, currentPage, 15);
+  const paged = await getBakuPairsList(filterQuery, currentPage, 15);
 
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
+      <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Baku vs Tidak Baku" }]} />
+      <h1 className="baku-banner">
         INDEKS PERBANDINGAN KATA BAKU VS. TIDAK BAKU KBBI VI ({paged.totalItems} pasangan ditemukan)
-      </div>
+      </h1>
 
       <form method="GET" action="/baku" className="search-row" style={{ marginBottom: "16px" }}>
         <input
@@ -39,11 +52,11 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />
         <button type="submit" className="btn">
-          [SARING TABEL]
+          SARING TABEL
         </button>
         {filterQuery && (
           <a href="/baku" className="btn btn-outline">
-            [RESET]
+            RESET
           </a>
         )}
       </form>
@@ -60,53 +73,61 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
       <table
         style={{
           width: "100%",
-          borderCollapse: "collapse",
-          border: "1px solid #000",
           marginBottom: "16px",
           fontSize: "14px",
         }}
       >
         <thead>
-          <tr style={{ borderBottom: "2px solid #000", textAlign: "left" }}>
-            <th style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>
+          <tr style={{ textAlign: "left" }}>
+            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
               BENTUK BAKU (BENAR)
             </th>
-            <th style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>
+            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
               BENTUK TIDAK BAKU (SALAH)
             </th>
-            <th style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>
+            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
               RINGKASAN DEFINISI &amp; KELAS KATA
             </th>
-            <th style={{ padding: "8px 10px" }}>HALAMAN PERBANDINGAN</th>
+            <th style={{ padding: "10px 12px" }}>HALAMAN PERBANDINGAN</th>
           </tr>
         </thead>
         <tbody>
           {paged.items.map((p) => {
-            const bakuSlug = slugify(p.kata);
+            const bakuSlug = slugify(p.bakuKata);
             return (
-              <tr key={p.slug} style={{ borderBottom: "1px solid #000" }}>
-                <td style={{ padding: "8px 10px", borderRight: "1px solid #000", fontWeight: 800 }}>
-                  <a href={`/${encodeURIComponent(bakuSlug)}`}>{p.kata.toUpperCase()}</a> (
+              <tr key={p.bakuSlug}>
+                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
+                  <a href={`/${encodeURIComponent(bakuSlug)}`}>{p.bakuKata.toUpperCase()}</a> (
                   {p.syllables})
                 </td>
                 <td
                   style={{
-                    padding: "8px 10px",
-                    borderRight: "1px solid #000",
+                    padding: "10px 12px",
+                    borderRight: "1px solid var(--border-soft)",
                     textDecoration: "line-through",
                   }}
                 >
-                  <a href={`/${encodeURIComponent(p.slug)}`}>
-                    {p.baku_RedirectFrom.toUpperCase()}
-                  </a>
+                  {p.variants.map((v, idx) => (
+                    <span key={v.slug}>
+                      {idx > 0 && ", "}
+                      <a href={`/${encodeURIComponent(v.slug)}`}>{v.kata.toUpperCase()}</a>
+                    </span>
+                  ))}
                 </td>
-                <td style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>
-                  <SensePreview kata={p.kata} maknaExpanded={p.makna_expanded} maxSenses={2} />
+                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
+                  <SensePreview kata={p.bakuKata} maknaExpanded={p.maknaExpanded} maxSenses={2} />
                 </td>
-                <td style={{ padding: "8px 10px" }}>
-                  <a href={`/baku/${p.baku_PairSlug}`} className="word-pill">
-                    [/baku/{p.baku_PairSlug}]
-                  </a>
+                <td style={{ padding: "10px 12px" }}>
+                  {p.variants.map((v) => (
+                    <a
+                      key={v.pairSlug}
+                      href={`/baku/${v.pairSlug}`}
+                      className="word-pill"
+                      style={{ marginRight: "6px", display: "inline-block", marginBottom: "4px" }}
+                    >
+                      Bandingkan
+                    </a>
+                  ))}
                 </td>
               </tr>
             );

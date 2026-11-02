@@ -5,7 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/api/", "/shards/"],
     },
-    sitemap: "https://kbbi6.id/sitemap.xml",
+    sitemap: "https://kamusdaring.web.id/sitemap.xml",
   };
 }

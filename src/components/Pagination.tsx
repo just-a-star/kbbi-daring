@@ -61,14 +61,14 @@ export default function Pagination({
             className={`page-btn ${currentPage <= 1 ? "page-btn-disabled" : ""}`}
             aria-disabled={currentPage <= 1}
           >
-            [&laquo; Awal]
+            &laquo; Awal
           </a>
           <a
             href={buildPageUrl(basePath, Math.max(1, currentPage - 1), extraParams)}
             className={`page-btn ${currentPage <= 1 ? "page-btn-disabled" : ""}`}
             aria-disabled={currentPage <= 1}
           >
-            [&lsaquo; Sebelumnya]
+            &lsaquo; Sebelumnya
           </a>
 
           {startPage > 1 && (
@@ -105,14 +105,14 @@ export default function Pagination({
             className={`page-btn ${currentPage >= totalPages ? "page-btn-disabled" : ""}`}
             aria-disabled={currentPage >= totalPages}
           >
-            [Berikutnya &rsaquo;]
+            Berikutnya &rsaquo;
           </a>
           <a
             href={buildPageUrl(basePath, totalPages, extraParams)}
             className={`page-btn ${currentPage >= totalPages ? "page-btn-disabled" : ""}`}
             aria-disabled={currentPage >= totalPages}
           >
-            [Akhir &raquo;]
+            Akhir &raquo;
           </a>
         </div>
       )}

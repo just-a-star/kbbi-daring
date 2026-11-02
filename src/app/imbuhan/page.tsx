@@ -1,27 +1,31 @@
 import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { AFFIX_HUBS } from "@/lib/abbreviations";
 import { IMBUHAN_OVERVIEW, IMBUHAN_SECTIONS } from "@/lib/imbuhan-guide";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Ensiklopedia & Indeks Imbuhan (Afiks) Bahasa Indonesia Lengkap — KBBI VI",
+export const metadata: Metadata = pageMetadata({
+  title: "Ensiklopedia & Indeks Imbuhan (Afiks) Bahasa Indonesia",
   description:
-    "Panduan lengkap imbuhan atau afiks bahasa Indonesia: Awalan (meN-, ber-, peN-, per-, di-, ter-, se-, ke-), Sisipan (-el-, -em-, -er-, -in-), Akhiran (-an, -kan, -i, -nya), Apitan (ke-an, peN-an, per-an, se-nya), Klitika (-ku, -mu, -nya), dan Imbuhan Serapan Asing.",
-};
+    "Panduan lengkap imbuhan bahasa Indonesia: awalan, sisipan, akhiran, apitan, klitika, dan imbuhan serapan asing beserta kaidah dan contohnya.",
+  path: "/imbuhan",
+});
 
 export default function ImbuhanDirectoryPage() {
   return (
     <article>
       <SearchBox />
-      <div className="baku-banner">
+      <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Imbuhan" }]} />
+      <h1 className="baku-banner">
         ENSIKLOPEDIA &amp; INDEKS IMBUHAN (AFIKS) BAHASA INDONESIA ({AFFIX_HUBS.length} KATEGORI)
-      </div>
+      </h1>
 
       {/* Bagian 1: Pengertian & Jenis Posisi Imbuhan */}
       <section className="section-block" style={{ borderTop: "none", paddingTop: 0, marginTop: 0 }}>
-        <h1 style={{ fontSize: "24px", fontWeight: 900, marginBottom: "8px" }}>
+        <h2 style={{ fontSize: "24px", fontWeight: 900, marginBottom: "8px" }}>
           Pengertian Imbuhan (Afiks)
-        </h1>
+        </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.65", marginBottom: "14px" }}>
           {IMBUHAN_OVERVIEW.definition}
         </p>
@@ -38,7 +42,7 @@ export default function ImbuhanDirectoryPage() {
           }}
         >
           {IMBUHAN_OVERVIEW.positions.map((pos) => (
-            <div key={pos.name} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+            <div key={pos.name} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
               <div style={{ fontWeight: 800, marginBottom: "4px" }}>
                 <a href={`/imbuhan/${pos.slug}`}>{pos.name}</a>
               </div>
@@ -57,13 +61,13 @@ export default function ImbuhanDirectoryPage() {
           }}
         >
           {IMBUHAN_OVERVIEW.foreignAffixes.map((fa) => (
-            <div key={fa.origin} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+            <div key={fa.origin} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: "8px" }}>
                 <strong>
                   <a href={`/imbuhan/${fa.slug}`}>Dari {fa.origin}</a>
                 </strong>
                 <span className="tag-kelas" style={{ fontSize: "11px", padding: "1px 6px" }}>
-                  [{fa.affixes}]
+                  {fa.affixes}
                 </span>
               </div>
               <p style={{ fontSize: "13px", marginTop: "4px" }}>{fa.functionDesc}</p>
@@ -93,31 +97,29 @@ export default function ImbuhanDirectoryPage() {
         <table
           style={{
             width: "100%",
-            borderCollapse: "collapse",
-            border: "1px solid #000",
             fontSize: "14px",
             marginBottom: "16px",
           }}
         >
           <thead>
-            <tr style={{ borderBottom: "2px solid #000", textAlign: "left" }}>
-              <th style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>Fungsi Pembentukan</th>
-              <th style={{ padding: "8px 10px", borderRight: "1px solid #000" }}>Imbuhan Penanda</th>
-              <th style={{ padding: "8px 10px" }}>Contoh Kata</th>
+            <tr style={{ textAlign: "left" }}>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Fungsi Pembentukan</th>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Imbuhan Penanda</th>
+              <th style={{ padding: "10px 12px" }}>Contoh Kata</th>
             </tr>
           </thead>
           <tbody>
             {IMBUHAN_OVERVIEW.functionsByTargetClass.map((fn) => (
-              <tr key={fn.targetClass} style={{ borderBottom: "1px solid #000" }}>
-                <td style={{ padding: "8px 10px", borderRight: "1px solid #000", fontWeight: 700 }}>
+              <tr key={fn.targetClass}>
+                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
                   <span className="tag-kelas" style={{ fontSize: "12px", padding: "1px 6px" }}>
-                    [{fn.targetClass}]
+                    {fn.targetClass}
                   </span>
                 </td>
-                <td style={{ padding: "8px 10px", borderRight: "1px solid #000", fontFamily: "ui-monospace, monospace" }}>
+                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontFamily: "var(--font-mono)" }}>
                   {fn.affixes}
                 </td>
-                <td style={{ padding: "8px 10px" }}>{fn.examples}</td>
+                <td style={{ padding: "10px 12px" }}>{fn.examples}</td>
               </tr>
             ))}
           </tbody>
@@ -138,7 +140,7 @@ export default function ImbuhanDirectoryPage() {
           }}
         >
           {AFFIX_HUBS.map((h) => (
-            <div key={h.slug} style={{ border: "1px solid #000", padding: "10px 12px" }}>
+            <div key={h.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>
               <div
                 style={{
                   display: "flex",
@@ -151,7 +153,7 @@ export default function ImbuhanDirectoryPage() {
                   <a href={`/imbuhan/${h.slug}`}>{h.label}</a>
                 </strong>
                 <span className="tag-box" style={{ fontSize: "11px" }}>
-                  [{h.type.toUpperCase()}]
+                  {h.type.toUpperCase()}
                 </span>
               </div>
               <p style={{ fontSize: "13px", marginTop: "4px", marginBottom: "8px" }}>{h.desc}</p>
@@ -160,7 +162,7 @@ export default function ImbuhanDirectoryPage() {
                 className="btn btn-outline"
                 style={{ padding: "3px 8px", fontSize: "11px" }}
               >
-                [LIHAT KAIDAH &amp; DAFTAR KATA &rarr;]
+                LIHAT KAIDAH &amp; DAFTAR KATA &rarr;
               </a>
             </div>
           ))}
@@ -174,7 +176,7 @@ export default function ImbuhanDirectoryPage() {
         </h2>
         <div style={{ display: "grid", gap: "16px" }}>
           {IMBUHAN_SECTIONS.map((sec) => (
-            <div key={sec.id} id={`kaidah-${sec.id}`} style={{ border: "2px solid #000", padding: "14px" }}>
+            <div key={sec.id} id={`kaidah-${sec.id}`} style={{ border: "1px solid var(--border-soft)", borderRadius: "12px", background: "var(--bg-card)", padding: "16px 18px" }}>
               <div
                 style={{
                   display: "flex",
@@ -182,7 +184,7 @@ export default function ImbuhanDirectoryPage() {
                   alignItems: "baseline",
                   flexWrap: "wrap",
                   gap: "8px",
-                  borderBottom: "1px solid #000",
+                  borderBottom: "1px solid var(--border-soft)",
                   paddingBottom: "8px",
                   marginBottom: "10px",
                 }}
@@ -190,7 +192,7 @@ export default function ImbuhanDirectoryPage() {
                 <h3 style={{ fontSize: "18px", fontWeight: 900 }}>
                   <a href={`/imbuhan/${sec.id}`}>{sec.title}</a>
                 </h3>
-                <span className="tag-kelas">[{sec.badge}]</span>
+                <span className="tag-kelas">{sec.badge}</span>
               </div>
 
               <p style={{ fontSize: "15px", marginBottom: "10px" }}>{sec.summary}</p>
@@ -226,9 +228,10 @@ export default function ImbuhanDirectoryPage() {
               {sec.notes && sec.notes.length > 0 && (
                 <div
                   style={{
-                    border: "1px solid #000",
+                    border: "1px solid var(--pos-crimson-border)",
+                    borderRadius: "8px",
                     padding: "10px 12px",
-                    background: "#FEF2F2",
+                    background: "var(--pos-crimson-bg)",
                     fontSize: "13px",
                   }}
                 >

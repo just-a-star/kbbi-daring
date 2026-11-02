@@ -1,10 +1,30 @@
+import type { Metadata } from "next";
 import SearchBox from "@/components/SearchBox";
-import { getD1Database } from "@/lib/cloudflare";
 import { searchRecommendations, getEntryWithRelations } from "@/lib/db";
 import { AFFIX_HUBS, CANONICAL_DOMAINS, WORD_CLASS_HUBS } from "@/lib/abbreviations";
+import { pageMetadata } from "@/lib/seo";
 
 interface HomeProps {
   searchParams: Promise<{ q?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: HomeProps): Promise<Metadata> {
+  const { q } = await searchParams;
+  const query = (q || "").trim();
+  if (query) {
+    return pageMetadata({
+      title: `Hasil Pencarian "${query}"`,
+      description: `Hasil pencarian kata "${query}" di Kamus Besar Bahasa Indonesia Edisi VI.`,
+      path: "/",
+      noindex: true,
+    });
+  }
+  return pageMetadata({
+    title: "Kamus Besar Bahasa Indonesia Edisi Keenam",
+    description:
+      "Kamus Besar Bahasa Indonesia Edisi VI dengan lebih dari 194.000 entri: arti kata, ejaan baku, etimologi, morfologi, imbuhan, dan rima.",
+    path: "/",
+  });
 }
 
 export default async function HomePage({ searchParams }: HomeProps) {
@@ -15,17 +35,22 @@ export default async function HomePage({ searchParams }: HomeProps) {
   let featuredEntry: Awaited<ReturnType<typeof getEntryWithRelations>> | null = null;
 
   try {
-    const db = await getD1Database();
     if (query) {
-      searchResult = await searchRecommendations(db, query);
+      searchResult = await searchRecommendations(query);
     }
-    featuredEntry = await getEntryWithRelations(db, query);
+    featuredEntry = await getEntryWithRelations(query);
   } catch {
     // Fallback handled inside db.ts
   }
 
   return (
     <section>
+      <h1 style={{ fontSize: "24px", fontWeight: 900, marginBottom: "6px" }}>
+        Kamus Besar Bahasa Indonesia (KBBI) Edisi VI
+      </h1>
+      <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginBottom: "14px" }}>
+        Cari arti kata, ejaan baku, etimologi, morfologi, imbuhan, dan rima dalam satu tempat.
+      </p>
       <SearchBox defaultValue={query} />
 
       {searchResult && searchResult.results.length > 0 && (
@@ -36,7 +61,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
           <div className="pill-grid">
             {searchResult.results.map((item) => (
               <a key={item.slug} href={`/${encodeURIComponent(item.slug)}`} className="word-pill">
-                <strong>{item.kata.toUpperCase()}</strong> [{item.matchType}]
+                <strong>{item.kata.toUpperCase()}</strong>
                 {item.note ? ` — ${item.note}` : ""}
               </a>
             ))}
@@ -45,12 +70,12 @@ export default async function HomePage({ searchParams }: HomeProps) {
       )}
 
       {featuredEntry ? (
-        <div style={{ border: "2px solid #000", padding: "16px", marginBottom: "20px" }}>
-          <div className="section-title">ENTRI PILIHAN KBBI VI (1 ROW READ &middot; 0.3ms)</div>
+        <div className="related-section-card" style={{ marginBottom: "20px" }}>
+          <div className="section-title">ENTRI PILIHAN KBBI VI</div>
           <div className="headword-bar">
-            <h1 className="lemma-title">
+            <h2 className="lemma-title">
               <a href={`/${encodeURIComponent(featuredEntry.slug)}`}>{featuredEntry.kata}</a>
-            </h1>
+            </h2>
             <span className="syllables">{featuredEntry.syllables}</span>
           </div>
           <div className="meta-row">
@@ -63,7 +88,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                   href={`/kelas/${encodeURIComponent(k.split("/")[0].trim().toLowerCase())}`}
                   className="tag-kelas"
                 >
-                  [{k}]
+                  {k}
                 </a>
               ))}
             {featuredEntry.tags_bidang
@@ -74,7 +99,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                   href={`/bidang/${encodeURIComponent(b.raw.toLowerCase())}`}
                   className="tag-box"
                 >
-                  [Bidang: {b.expanded}]
+                  Bidang: {b.expanded}
                 </a>
               ))}
           </div>
@@ -86,7 +111,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                 </strong>
                 {s.pos_expanded && s.pos_expanded.trim() && (
                   <span className="tag-kelas" style={{ marginRight: "6px" }}>
-                    [{s.pos_expanded}]
+                    {s.pos_expanded}
                   </span>
                 )}
                 {s.bidang_expanded && s.bidang_expanded.trim() && (
@@ -95,7 +120,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
                     className="tag-box"
                     style={{ marginRight: "6px" }}
                   >
-                    [Bidang: {s.bidang_expanded}]
+                    Bidang: {s.bidang_expanded}
                   </a>
                 )}
                 <span>{s.def_expanded}</span>
@@ -113,7 +138,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
             ))}
           </ol>
           <a href={`/${encodeURIComponent(featuredEntry.slug)}`} className="btn">
-            [BUKA HALAMAN ENTRI LENGKAP &amp; POHON MORFOLOGI &rarr;]
+            BUKA HALAMAN ENTRI LENGKAP &amp; POHON MORFOLOGI &rarr;
           </a>
         </div>
       ) : null}
@@ -123,11 +148,11 @@ export default async function HomePage({ searchParams }: HomeProps) {
         <div className="pill-grid">
           {AFFIX_HUBS.map((h) => (
             <a key={h.slug} href={`/imbuhan/${h.slug}`} className="word-pill">
-              [{h.label}]
+              {h.label}
             </a>
           ))}
           <a href="/imbuhan" className="word-pill" style={{ fontWeight: 700 }}>
-            [BACA PANDUAN LENGKAP IMBUHAN &rarr;]
+            BACA PANDUAN LENGKAP IMBUHAN &rarr;
           </a>
         </div>
       </div>
@@ -137,7 +162,7 @@ export default async function HomePage({ searchParams }: HomeProps) {
         <div className="pill-grid">
           {WORD_CLASS_HUBS.map((c) => (
             <a key={c.slug} href={`/kelas/${c.slug}`} className="tag-kelas">
-              [{c.label}]
+              {c.label}
             </a>
           ))}
         </div>
@@ -152,11 +177,11 @@ export default async function HomePage({ searchParams }: HomeProps) {
               href={`/bidang/${encodeURIComponent(dom.code)}`}
               className="word-pill"
             >
-              [{dom.label}]
+              {dom.label}
             </a>
           ))}
           <a href="/bidang" className="word-pill" style={{ fontWeight: 700 }}>
-            [LIHAT SEMUA BIDANG KEILMUAN &rarr;]
+            LIHAT SEMUA BIDANG KEILMUAN &rarr;
           </a>
         </div>
       </div>
