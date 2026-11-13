@@ -196,7 +196,7 @@ export default function SearchBox({
           placeholder={
             docked
               ? "Cari kata di KBBI VI..."
-              : "Ketik kata baku/tidak baku (bintang, apotik, analisa) atau tekan '/'..."
+              : "Cari kata: bintang, apotik"
           }
           className={docked ? "docked-search-input" : "hero-search-input"}
           aria-label="Cari kata di KBBI VI"
@@ -207,19 +207,23 @@ export default function SearchBox({
       </form>
 
       <div className="search-quick-row">
-        <div>
-          Coba cepat:{" "}
+        <span className="search-quick-label">Coba cepat:</span>
+        <span className="search-quick-links">
           {["bintang", "integritas", "apotik", "analisa", "intgritas", "ajar", "a-", "à"].map((w) => (
             <a
               key={w}
               href={`/${encodeURIComponent(w)}`}
-              style={{ marginRight: "8px" }}
               onClick={() => setOpen(false)}
             >
               {w}
             </a>
           ))}
-        </div>
+        </span>
+        {!docked && (
+          <span className="search-kbd-hint">
+            Tekan <kbd>/</kbd> untuk mencari
+          </span>
+        )}
       </div>
 
       {open && suggestions.length > 0 && (

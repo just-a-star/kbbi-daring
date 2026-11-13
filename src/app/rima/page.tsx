@@ -80,7 +80,7 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
           type="text"
           name="suku"
           defaultValue={activeSuku}
-          placeholder="Ketik akhiran suku kata rima (mis. tas, ang, an, si, ar, ik, um)..."
+          placeholder="Akhiran rima (mis. tas, ang, an)"
           className="search-input"
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />

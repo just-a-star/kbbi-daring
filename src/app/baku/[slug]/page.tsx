@@ -79,32 +79,34 @@ export default async function BakuComparisonPage({ params }: BakuPageProps) {
         bentuk tidak baku.
       </h1>
 
-      <table
-        style={{
-          width: "100%",
-          marginBottom: "16px",
-        }}
-      >
-        <thead>
-          <tr style={{ textAlign: "left" }}>
-            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-              BENTUK BAKU (SESUAI KBBI VI)
-            </th>
-            <th style={{ padding: "10px 12px" }}>BENTUK TIDAK BAKU (SALAH KAPRAH)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td style={{ padding: "12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
-              <a href={`/${encodeURIComponent(canonicalBakuSlug)}`}>{bakuWord.toUpperCase()}</a> (
-              {entry.syllables})
-            </td>
-            <td style={{ padding: "12px", textDecoration: "line-through" }}>
-              {tidakBakuWord.toUpperCase()}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table
+          style={{
+            width: "100%",
+            marginBottom: "16px",
+          }}
+        >
+          <thead>
+            <tr style={{ textAlign: "left" }}>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
+                BENTUK BAKU (SESUAI KBBI VI)
+              </th>
+              <th style={{ padding: "10px 12px" }}>BENTUK TIDAK BAKU (SALAH KAPRAH)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={{ padding: "12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
+                <a href={`/${encodeURIComponent(canonicalBakuSlug)}`}>{bakuWord.toUpperCase()}</a> (
+                {entry.syllables})
+              </td>
+              <td style={{ padding: "12px", textDecoration: "line-through" }}>
+                {tidakBakuWord.toUpperCase()}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+</div>
 
       <h2 className="section-title">DEFINISI LENGKAP {bakuWord.toUpperCase()} MENURUT KBBI VI</h2>
       <ol className="def-list">

@@ -39,6 +39,11 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
 html,
 body {
   background: var(--bg-canvas);
@@ -47,6 +52,21 @@ body {
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
 }
 
 a {
@@ -119,10 +139,18 @@ a:hover {
   font-weight: 800;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand-logo:hover {
   text-decoration: none;
+}
+
+.brand-logo img {
+  flex-shrink: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--border-soft);
 }
 
 .brand-badge {
@@ -133,6 +161,8 @@ a:hover {
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-meta {
@@ -161,12 +191,6 @@ a:hover {
   background: var(--bg-subtle);
   color: var(--brand-navy);
   text-decoration: none;
-}
-
-.nav-shortcut {
-  font-size: 12px;
-  color: var(--text-muted);
-  white-space: nowrap;
 }
 
 kbd {
@@ -276,17 +300,38 @@ kbd {
 
 .search-quick-row {
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: baseline;
+  gap: 4px 10px;
   margin-top: 10px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
+  max-width: 100%;
 }
 
-.search-quick-row a {
-  margin-right: 8px;
+.search-quick-label {
+  white-space: nowrap;
+}
+
+.search-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.search-quick-links a {
+  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.search-kbd-hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 /* Docked / sticky compact search */
@@ -619,6 +664,19 @@ h1.baku-banner {
 /* -----------------------------------------------------------------------------
    Tables (baku index)
    ----------------------------------------------------------------------------- */
+.table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  margin-bottom: 16px;
+}
+
+.table-scroll table {
+  margin-bottom: 0 !important;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -735,43 +793,48 @@ tbody tr:hover {
    Responsive
    ----------------------------------------------------------------------------- */
 @media (max-width: 720px) {
-  .nav-shortcut {
+  .search-kbd-hint {
     display: none;
+  }
+  .top-navbar {
+    position: static;
   }
   .top-navbar-inner {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 10px;
-    padding-bottom: 8px;
-    scrollbar-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 0;
+    padding: 10px 0 8px;
   }
-  .top-navbar-inner::-webkit-scrollbar {
-    display: none;
+  .brand-logo {
+    padding: 0 16px;
   }
   .brand-meta {
     display: none;
   }
   .nav-links {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 0 12px;
+    overflow: visible;
   }
   .nav-pill {
     white-space: nowrap;
+    flex-shrink: 0;
+    padding: 5px 9px;
+    font-size: 13px;
   }
   .search-row,
   .hero-search-form {
     flex-direction: column;
     align-items: stretch;
   }
-  .btn,
-  .hero-search-btn {
-    width: 100%;
-    text-align: center;
-  }
   .docked-search-wrap {
-    top: var(--navbar-height);
-    margin-left: -20px;
-    margin-right: -20px;
-    padding: 8px 20px;
+    top: 0;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 8px 16px;
     background: rgba(248, 250, 252, 0.97);
     backdrop-filter: blur(8px);
   }
@@ -781,14 +844,96 @@ tbody tr:hover {
   .docked-search-wrap .suggest-popover {
     width: 100%;
   }
+  .docked-search-wrap .search-quick-row {
+    display: none;
+  }
   .lemma-title {
-    font-size: 30px;
+    font-size: 28px;
+    overflow-wrap: break-word;
   }
   .app-shell,
   .shell {
-    padding: 18px 16px 48px;
+    padding: 16px 16px 48px;
+  }
+  .search-bar {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .search-input,
+  .hero-search-input {
+    font-size: 16px;
+    padding: 11px 14px;
   }
   .section-block {
-    padding: 18px;
+    padding: 16px;
+  }
+  .table-scroll table {
+    min-width: 620px;
+  }
+  .table-scroll table.stack-table {
+    min-width: 0;
+  }
+  .stack-table {
+    border: none;
+    background: transparent;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-table tr {
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    background: var(--bg-card);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .stack-table td {
+    border: none !important;
+    padding: 3px 0 !important;
+  }
+  .stack-table td + td {
+    margin-top: 6px;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1px;
+  }
+  .site-footer-inner {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-links {
+    padding: 0 8px;
+  }
+  .nav-pill {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .brand-badge {
+    font-size: 13px;
+    padding: 4px 9px;
+  }
+  .lemma-title {
+    font-size: 26px;
+  }
+  .section-block {
+    padding: 14px;
   }
 }

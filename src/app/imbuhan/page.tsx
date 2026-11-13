@@ -94,36 +94,47 @@ export default function ImbuhanDirectoryPage() {
           ))}
         </div>
 
-        <table
-          style={{
-            width: "100%",
-            fontSize: "14px",
-            marginBottom: "16px",
-          }}
-        >
-          <thead>
-            <tr style={{ textAlign: "left" }}>
-              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Fungsi Pembentukan</th>
-              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Imbuhan Penanda</th>
-              <th style={{ padding: "10px 12px" }}>Contoh Kata</th>
-            </tr>
-          </thead>
-          <tbody>
-            {IMBUHAN_OVERVIEW.functionsByTargetClass.map((fn) => (
-              <tr key={fn.targetClass}>
-                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
-                  <span className="tag-kelas" style={{ fontSize: "12px", padding: "1px 6px" }}>
-                    {fn.targetClass}
-                  </span>
-                </td>
-                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontFamily: "var(--font-mono)" }}>
-                  {fn.affixes}
-                </td>
-                <td style={{ padding: "10px 12px" }}>{fn.examples}</td>
+        <div className="table-scroll">
+          <table
+            className="stack-table"
+            style={{
+              width: "100%",
+              fontSize: "14px",
+              marginBottom: "16px",
+            }}
+          >
+            <thead>
+              <tr style={{ textAlign: "left" }}>
+                <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Fungsi Pembentukan</th>
+                <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>Imbuhan Penanda</th>
+                <th style={{ padding: "10px 12px" }}>Contoh Kata</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {IMBUHAN_OVERVIEW.functionsByTargetClass.map((fn) => (
+                <tr key={fn.targetClass}>
+                  <td
+                    data-label="Fungsi pembentukan"
+                    style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}
+                  >
+                    <span className="tag-kelas" style={{ fontSize: "12px", padding: "1px 6px" }}>
+                      {fn.targetClass}
+                    </span>
+                  </td>
+                  <td
+                    data-label="Imbuhan penanda"
+                    style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontFamily: "var(--font-mono)" }}
+                  >
+                    {fn.affixes}
+                  </td>
+                  <td data-label="Contoh kata" style={{ padding: "10px 12px" }}>
+                    {fn.examples}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+</div>
       </section>
 
       {/* Bagian 3: Direktori Kategori Imbuhan (Klik untuk lihat daftar kata KBBI VI) */}

@@ -47,7 +47,7 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
           type="text"
           name="q"
           defaultValue={filterQuery}
-          placeholder="Saring pasangan kata baku / tidak baku (mis. apotik, analisa, praktek, kwitansi)..."
+          placeholder="Saring pasangan baku (mis. apotik)"
           className="search-input"
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />
@@ -70,70 +70,80 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
         extraParams={{ q: filterQuery || undefined }}
       />
 
-      <table
-        style={{
-          width: "100%",
-          marginBottom: "16px",
-          fontSize: "14px",
-        }}
-      >
-        <thead>
-          <tr style={{ textAlign: "left" }}>
-            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-              BENTUK BAKU (BENAR)
-            </th>
-            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-              BENTUK TIDAK BAKU (SALAH)
-            </th>
-            <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-              RINGKASAN DEFINISI &amp; KELAS KATA
-            </th>
-            <th style={{ padding: "10px 12px" }}>HALAMAN PERBANDINGAN</th>
-          </tr>
-        </thead>
-        <tbody>
-          {paged.items.map((p) => {
-            const bakuSlug = slugify(p.bakuKata);
-            return (
-              <tr key={p.bakuSlug}>
-                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}>
-                  <a href={`/${encodeURIComponent(bakuSlug)}`}>{p.bakuKata.toUpperCase()}</a> (
-                  {p.syllables})
-                </td>
-                <td
-                  style={{
-                    padding: "10px 12px",
-                    borderRight: "1px solid var(--border-soft)",
-                    textDecoration: "line-through",
-                  }}
-                >
-                  {p.variants.map((v, idx) => (
-                    <span key={v.slug}>
-                      {idx > 0 && ", "}
-                      <a href={`/${encodeURIComponent(v.slug)}`}>{v.kata.toUpperCase()}</a>
-                    </span>
-                  ))}
-                </td>
-                <td style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-                  <SensePreview kata={p.bakuKata} maknaExpanded={p.maknaExpanded} maxSenses={2} />
-                </td>
-                <td style={{ padding: "10px 12px" }}>
-                  {p.variants.map((v) => (
-                    <a
-                      key={v.pairSlug}
-                      href={`/baku/${v.pairSlug}`}
-                      className="word-pill"
-                      style={{ marginRight: "6px", display: "inline-block", marginBottom: "4px" }}
-                    >
-                      Bandingkan
-                    </a>
-                  ))}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table
+          className="stack-table"
+          style={{
+            width: "100%",
+            marginBottom: "16px",
+            fontSize: "14px",
+          }}
+        >
+          <thead>
+            <tr style={{ textAlign: "left" }}>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
+                BENTUK BAKU (BENAR)
+              </th>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
+                BENTUK TIDAK BAKU (SALAH)
+              </th>
+              <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
+                RINGKASAN DEFINISI &amp; KELAS KATA
+              </th>
+              <th style={{ padding: "10px 12px" }}>HALAMAN PERBANDINGAN</th>
+            </tr>
+          </thead>
+          <tbody>
+            {paged.items.map((p) => {
+              const bakuSlug = slugify(p.bakuKata);
+              return (
+                <tr key={p.bakuSlug}>
+                  <td
+                    data-label="Bentuk baku"
+                    style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)", fontWeight: 700 }}
+                  >
+                    <a href={`/${encodeURIComponent(bakuSlug)}`}>{p.bakuKata.toUpperCase()}</a> (
+                    {p.syllables})
+                  </td>
+                  <td
+                    data-label="Bentuk tidak baku"
+                    style={{
+                      padding: "10px 12px",
+                      borderRight: "1px solid var(--border-soft)",
+                      textDecoration: "line-through",
+                    }}
+                  >
+                    {p.variants.map((v, idx) => (
+                      <span key={v.slug}>
+                        {idx > 0 && ", "}
+                        <a href={`/${encodeURIComponent(v.slug)}`}>{v.kata.toUpperCase()}</a>
+                      </span>
+                    ))}
+                  </td>
+                  <td
+                    data-label="Ringkasan definisi"
+                    style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}
+                  >
+                    <SensePreview kata={p.bakuKata} maknaExpanded={p.maknaExpanded} maxSenses={2} />
+                  </td>
+                  <td data-label="Halaman perbandingan" style={{ padding: "10px 12px" }}>
+                    {p.variants.map((v) => (
+                      <a
+                        key={v.pairSlug}
+                        href={`/baku/${v.pairSlug}`}
+                        className="word-pill"
+                        style={{ marginRight: "6px", display: "inline-block", marginBottom: "4px" }}
+                      >
+                        Bandingkan
+                      </a>
+                    ))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+</div>
 
       <Pagination
         currentPage={paged.currentPage}

@@ -123,10 +123,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Tentang
               </a>
             </nav>
-
-            <span className="nav-shortcut">
-              Tekan <kbd>/</kbd> untuk mencari &middot; 194.000+ entri
-            </span>
           </div>
         </header>
 
