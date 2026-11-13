@@ -52,14 +52,13 @@ export default async function ImbuhanPage({ params, searchParams }: ImbuhanProps
           { name: activeHub ? activeHub.label : data.slug },
         ]}
       />
-      <h1 className="baku-banner">
-        INDEKS MORFOLOGI &amp; IMBUHAN KBBI VI:{" "}
-        <u>{activeHub ? activeHub.label.toUpperCase() : data.slug.toUpperCase()}</u> (
-        {data.totalItems} entri ditemukan)
-      </h1>
+      <header className="page-head">
+        <h1>{activeHub ? activeHub.label : `Imbuhan ${data.slug}`}</h1>
+        <p className="page-sub">{data.totalItems.toLocaleString("id-ID")} entri berimbuhan ini</p>
+      </header>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
-        <h2 className="section-title">PILIH KATEGORI AWALAN / SISIPAN / AKHIRAN / APITAN</h2>
+        <h2 className="section-title">Kategori lain</h2>
         <div className="pill-grid">
           {AFFIX_HUBS.map((h) => (
             <a
@@ -77,7 +76,7 @@ export default async function ImbuhanPage({ params, searchParams }: ImbuhanProps
             </a>
           ))}
           <a href="/imbuhan" className="word-pill" style={{ fontWeight: 700 }}>
-            ENSIKLOPEDIA LENGKAP IMBUHAN &rarr;
+            Semua imbuhan &rarr;
           </a>
         </div>
       </section>
@@ -143,7 +142,10 @@ export default async function ImbuhanPage({ params, searchParams }: ImbuhanProps
       />
 
       <section className="section-block">
-        <h2 className="section-title">DAFTAR KATA KBBI VI ({data.totalItems} ENTRI)</h2>
+        <div className="section-head">
+          <h2 className="section-title">Daftar kata</h2>
+          <span className="section-count">{data.totalItems} entri</span>
+        </div>
         {data.items.length > 0 ? (
           <div style={{ display: "grid", gap: "10px" }}>
             {data.items.map((item) => (

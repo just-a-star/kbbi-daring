@@ -16,13 +16,14 @@ export default function TentangKamusPage() {
       <SearchBox />
       <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Tentang Kamus" }]} />
 
-      <h1 className="baku-banner" style={{ borderWidth: "2px" }}>
-        TENTANG KAMUS INI &middot; KBBI EDISI KEENAM
-      </h1>
+      <header className="page-head">
+        <h1>Tentang kamus ini</h1>
+        <p className="page-sub">Cermin independen data KBBI Edisi VI, bukan layanan resmi</p>
+      </header>
 
       <section className="section-block" style={{ borderTop: "none", paddingTop: 0, marginTop: 0 }}>
-        <h2 style={{ fontSize: "26px", fontWeight: 900, marginBottom: "10px" }}>
-          1. Pengertian Kamus Besar Bahasa Indonesia (KBBI)
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "10px" }}>
+          Apa itu KBBI
         </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.7", marginBottom: "12px" }}>
           <strong>Kamus Besar Bahasa Indonesia (KBBI)</strong> adalah kamus ekabahasa resmi bahasa
@@ -43,8 +44,8 @@ export default function TentangKamusPage() {
       </section>
 
       <section className="section-block">
-        <h2 style={{ fontSize: "20px", fontWeight: 900, marginBottom: "10px" }}>
-          2. Kamus Daring Resmi Kemendikdasmen
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "10px" }}>
+          Kamus daring resmi
         </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.7", marginBottom: "12px" }}>
           Kamus Besar Bahasa Indonesia disusun, dibina, dan dimutakhirkan secara resmi oleh{" "}
@@ -80,8 +81,8 @@ export default function TentangKamusPage() {
       </section>
 
       <section className="section-block">
-        <h2 style={{ fontSize: "20px", fontWeight: 900, marginBottom: "10px" }}>
-          3. Fitur Unggulan yang Dimiliki Kamus Ini
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "10px" }}>
+          Yang bisa Anda lakukan
         </h2>
         <div style={{ display: "grid", gap: "12px", marginTop: "8px" }}>
           <div style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "14px 16px" }}>
@@ -138,8 +139,8 @@ export default function TentangKamusPage() {
       </section>
 
       <section className="section-block">
-        <h2 style={{ fontSize: "20px", fontWeight: 900, marginBottom: "10px" }}>
-          4. Pelaporan Masalah, Koreksi Data &amp; Kontak
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "10px" }}>
+          Lapor masalah atau usulkan koreksi
         </h2>
         <div
           style={{

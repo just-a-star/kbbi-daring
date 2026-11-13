@@ -38,9 +38,13 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
     <article>
       <SearchBox />
       <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Baku vs Tidak Baku" }]} />
-      <h1 className="baku-banner">
-        INDEKS PERBANDINGAN KATA BAKU VS. TIDAK BAKU KBBI VI ({paged.totalItems} pasangan ditemukan)
-      </h1>
+      <header className="page-head">
+        <h1>Kata baku &amp; tidak baku</h1>
+        <p className="page-sub">
+          {paged.totalItems.toLocaleString("id-ID")} pasangan kata, dirujuk dari KBBI
+          Edisi VI
+        </p>
+      </header>
 
       <form method="GET" action="/baku" className="search-row" style={{ marginBottom: "16px" }}>
         <input
@@ -52,11 +56,11 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />
         <button type="submit" className="btn">
-          SARING TABEL
+          Saring
         </button>
         {filterQuery && (
           <a href="/baku" className="btn btn-outline">
-            RESET
+            Atur ulang
           </a>
         )}
       </form>
@@ -82,15 +86,15 @@ export default async function BakuIndexPage({ searchParams }: BakuIndexProps) {
           <thead>
             <tr style={{ textAlign: "left" }}>
               <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-                BENTUK BAKU (BENAR)
+                Bentuk baku
               </th>
               <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-                BENTUK TIDAK BAKU (SALAH)
+                Tidak baku
               </th>
               <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-                RINGKASAN DEFINISI &amp; KELAS KATA
+                Definisi
               </th>
-              <th style={{ padding: "10px 12px" }}>HALAMAN PERBANDINGAN</th>
+              <th style={{ padding: "10px 12px" }}>Perbandingan</th>
             </tr>
           </thead>
           <tbody>

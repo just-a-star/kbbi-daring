@@ -17,22 +17,23 @@ export default function ImbuhanDirectoryPage() {
     <article>
       <SearchBox />
       <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Imbuhan" }]} />
-      <h1 className="baku-banner">
-        ENSIKLOPEDIA &amp; INDEKS IMBUHAN (AFIKS) BAHASA INDONESIA ({AFFIX_HUBS.length} KATEGORI)
-      </h1>
+      <header className="page-head">
+        <h1>Imbuhan bahasa Indonesia</h1>
+        <p className="page-sub">
+          Awalan, sisipan, akhiran, dan apitan — {AFFIX_HUBS.length} kategori
+        </p>
+      </header>
 
       {/* Bagian 1: Pengertian & Jenis Posisi Imbuhan */}
       <section className="section-block" style={{ borderTop: "none", paddingTop: 0, marginTop: 0 }}>
-        <h2 style={{ fontSize: "24px", fontWeight: 900, marginBottom: "8px" }}>
-          Pengertian Imbuhan (Afiks)
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "8px" }}>
+          Apa itu imbuhan
         </h2>
         <p style={{ fontSize: "16px", lineHeight: "1.65", marginBottom: "14px" }}>
           {IMBUHAN_OVERVIEW.definition}
         </p>
 
-        <h2 className="section-title">
-          JENIS-JENIS IMBUHAN MENURUT POSISINYA (4 BENTUK UTAMA)
-        </h2>
+        <h2 className="section-title">Jenis menurut posisi</h2>
         <div
           style={{
             display: "grid",
@@ -51,7 +52,7 @@ export default function ImbuhanDirectoryPage() {
           ))}
         </div>
 
-        <h2 className="section-title">IMBUHAN SERAPAN DARI BAHASA ASING (ARAB, SANSKERTA, INGGRIS)</h2>
+        <h2 className="section-title">Imbuhan serapan</h2>
         <div
           style={{
             display: "grid",
@@ -81,7 +82,7 @@ export default function ImbuhanDirectoryPage() {
 
       {/* Bagian 2: Fungsi Imbuhan Mengubah Kelas Kata */}
       <section className="section-block">
-        <h2 className="section-title">FUNGSI IMBUHAN DALAM MENGUBAH &amp; MEMBENTUK KELAS KATA</h2>
+        <h2 className="section-title">Fungsi: mengubah kelas kata</h2>
         <p style={{ fontSize: "14px", marginBottom: "8px" }}>
           Pemakaian imbuhan dapat mengubah kelas kata dasar (misalnya dari kata benda menjadi kata
           sifat, atau kata kerja menjadi kata benda):
@@ -139,9 +140,10 @@ export default function ImbuhanDirectoryPage() {
 
       {/* Bagian 3: Direktori Kategori Imbuhan (Klik untuk lihat daftar kata KBBI VI) */}
       <section className="section-block">
-        <h2 className="section-title">
-          JELAJAHI DAFTAR KATA KBBI VI BERDASARKAN KATEGORI IMBUHAN ({AFFIX_HUBS.length} HUB)
-        </h2>
+        <div className="section-head">
+          <h2 className="section-title">Daftar kata per imbuhan</h2>
+          <span className="section-count">{AFFIX_HUBS.length} kategori</span>
+        </div>
         <div
           style={{
             display: "grid",
@@ -173,7 +175,7 @@ export default function ImbuhanDirectoryPage() {
                 className="btn btn-outline"
                 style={{ padding: "3px 8px", fontSize: "11px" }}
               >
-                LIHAT KAIDAH &amp; DAFTAR KATA &rarr;
+                Lihat kata &rarr;
               </a>
             </div>
           ))}
@@ -182,8 +184,8 @@ export default function ImbuhanDirectoryPage() {
 
       {/* Bagian 4: Kaidah Lengkap Tiap Imbuhan */}
       <section className="section-block">
-        <h2 style={{ fontSize: "20px", fontWeight: 900, marginBottom: "12px" }}>
-          Pedoman Lengkap Kaidah &amp; Makna Imbuhan Bahasa Indonesia
+        <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "12px" }}>
+          Kaidah &amp; makna
         </h2>
         <div style={{ display: "grid", gap: "16px" }}>
           {IMBUHAN_SECTIONS.map((sec) => (

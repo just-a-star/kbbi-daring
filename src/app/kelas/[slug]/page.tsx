@@ -45,16 +45,13 @@ export default async function KelasDetailPage({ params, searchParams }: KelasPro
           { name: data.slug.toUpperCase() },
         ]}
       />
-      <h1 className="baku-banner">
-        INDEKS KELAS KATA KBBI VI:{" "}
-        <span className="tag-kelas" style={{ fontSize: "16px" }}>
-          {data.slug.toUpperCase()}
-        </span>{" "}
-        ({data.totalItems} entri ditemukan)
-      </h1>
+      <header className="page-head">
+        <h1>Kelas kata {data.slug}</h1>
+        <p className="page-sub">{data.totalItems.toLocaleString("id-ID")} entri dalam KBBI Edisi VI</p>
+      </header>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
-        <h2 className="section-title">PILIH KELAS KATA LAINNYA</h2>
+        <h2 className="section-title">Kelas kata lain</h2>
         <div className="pill-grid">
           {WORD_CLASS_HUBS.map((c) => {
             const isAct = c.slug.replace(/-/g, " ") === data.slug;

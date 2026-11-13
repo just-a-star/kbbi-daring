@@ -65,13 +65,13 @@ export default async function RimaSukuPage({ params, searchParams }: RimaProps) 
           { name: `-${data.suku}` },
         ]}
       />
-      <h1 className="baku-banner">
-        PENCARI RIMA &amp; SAJAK SUKU KATA AKHIR: <u>-{data.suku.toUpperCase()}</u> (
-        {data.totalItems} kata ditemukan)
-      </h1>
+      <header className="page-head">
+        <h1>Rima akhiran -{data.suku}</h1>
+        <p className="page-sub">{data.totalItems.toLocaleString("id-ID")} kata berakhiran sama</p>
+      </header>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
-        <h2 className="section-title">PILIH RIMA SUKU KATA AKHIR POPULER</h2>
+        <h2 className="section-title">Akhiran populer</h2>
         <div className="pill-grid">
           {POPULAR_RHYMES.map((r) => (
             <a

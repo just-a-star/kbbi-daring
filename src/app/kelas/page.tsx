@@ -16,15 +16,18 @@ export default function KelasKataDirectoryPage() {
     <article>
       <SearchBox />
       <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Kelas Kata" }]} />
-      <h1 className="baku-banner">
-        KLASIFIKASI KELAS KATA TATA BAHASA BAKU INDONESIA (KBBI VI)
-      </h1>
+      <header className="page-head">
+        <h1>Kelas kata</h1>
+        <p className="page-sub">
+          {WORD_CLASS_HUBS.length} kelas kata dalam tata bahasa baku Indonesia
+        </p>
+      </header>
 
       <div style={{ display: "grid", gap: "12px" }}>
         {WORD_CLASS_HUBS.map((c) => (
           <div key={c.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "12px", background: "var(--bg-card)", padding: "16px 18px" }}>
-            <h2 style={{ fontSize: "18px", fontWeight: 900, marginBottom: "4px" }}>
-              <a href={`/kelas/${c.slug}`}>{c.label.toUpperCase()}</a>
+            <h2 style={{ fontSize: "17px", fontWeight: 700, marginBottom: "4px" }}>
+              <a href={`/kelas/${c.slug}`}>{c.label}</a>
             </h2>
             <p style={{ fontSize: "14px", marginBottom: "8px" }}>{c.desc}</p>
             <a
@@ -32,7 +35,7 @@ export default function KelasKataDirectoryPage() {
               className="btn btn-outline"
               style={{ padding: "4px 10px", fontSize: "12px" }}
             >
-              LIHAT DAFTAR KATA {c.slug.toUpperCase()} &rarr;
+              Lihat daftar kata &rarr;
             </a>
           </div>
         ))}

@@ -16,14 +16,12 @@ export default function BidangDirectoryPage() {
     <article>
       <SearchBox />
       <Breadcrumbs items={[{ name: "Beranda", href: "/" }, { name: "Bidang Ilmu" }]} />
-      <h1 className="baku-banner">
-        DIREKTORI BIDANG KEILMUAN &amp; ISTILAH TEKNIS KBBI VI ({CANONICAL_DOMAINS.length} kategori utama)
-      </h1>
-
-      <p style={{ fontSize: "14px", marginBottom: "16px" }}>
-        Pilih salah satu bidang keilmuan di bawah ini untuk melihat daftar istilah teknis beserta
-        kode bidang resmi KBBI Edisi VI:
-      </p>
+      <header className="page-head">
+        <h1>Bidang keilmuan</h1>
+        <p className="page-sub">
+          {CANONICAL_DOMAINS.length} bidang, dari astronomi sampai zoologi
+        </p>
+      </header>
 
       <div
         style={{

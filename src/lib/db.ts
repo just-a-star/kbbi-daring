@@ -754,8 +754,10 @@ export async function searchRecommendations(rawQuery: string) {
 
     const declared = String(row._match || "");
     const isBakuRedirect = Boolean(redirectFrom) || declared === "BAKU_REDIRECT";
+    // Preview is plain prose: no bracket tags, no class labels (the tag is
+    // rendered separately next to the headword).
     const cleanPrev = parseCleanSenseList(String(row.kata), String(row.makna_expanded || ""))
-      .map((s) => `${s.posLabel ? `[${s.posLabel}] ` : ""}${s.text}`)
+      .map((s) => s.text)
       .join(" · ");
 
     let matchType: "EXACT" | "BAKU_REDIRECT" | "PREFIX" | "TYPO_CORRECTION" | "FTS" = "PREFIX";
@@ -766,7 +768,7 @@ export async function searchRecommendations(rawQuery: string) {
 
     let note: string | undefined;
     if (isBakuRedirect) {
-      note = `"${redirectFrom}" adalah bentuk tidak baku dari "${row.kata}"`;
+      note = `Tidak baku — gunakan ${row.kata}`;
     } else if (declared === "TYPO_CORRECTION") {
       const pct = Math.round(Number(row.sim || 0) * 100);
       note = `Kemiripan ejaan: ${pct}%`;
@@ -802,9 +804,12 @@ export async function searchRecommendations(rawQuery: string) {
         kata: String(s.row.kata),
         syllables: String(s.row.syllables || s.row.kata),
         matchType: "TYPO_CORRECTION",
-        note: `Koreksi ejaan terdekat (jarak Levenshtein: ${s.dist})`,
+        note: "Ejaan dikoreksi",
         preview: truncateAtWord(
-          String(s.row.makna_expanded || "").replace(/\[\s*\]/g, ""),
+          String(s.row.makna_expanded || "")
+            .replace(/\[[^\]]*\]/g, " ")
+            .replace(/\s{2,}/g, " ")
+            .trim(),
           95,
         ),
       });

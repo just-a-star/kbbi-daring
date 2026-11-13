@@ -64,16 +64,14 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
           ...(data ? [{ name: `-${data.suku}` }] : []),
         ]}
       />
-      <h1 className="baku-banner">
-        {data ? (
-          <>
-            PENCARI RIMA &amp; SAJAK AKHIR SUKU KATA KBBI VI (Suku Aktif:{" "}
-            <u>-{data.suku.toUpperCase()}</u> &middot; {data.totalItems} entri)
-          </>
-        ) : (
-          <>PENCARI RIMA &amp; SAJAK SUKU KATA AKHIR KBBI VI</>
-        )}
-      </h1>
+      <header className="page-head">
+        <h1>Cari rima</h1>
+        <p className="page-sub">
+          {data
+            ? `${data.totalItems.toLocaleString("id-ID")} kata berakhiran -${data.suku}`
+            : "Ketik akhiran suku kata untuk melihat kata yang berima"}
+        </p>
+      </header>
 
       <form method="GET" action="/rima" className="search-row" style={{ marginBottom: "16px" }}>
         <input
@@ -85,18 +83,13 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
           style={{ fontSize: "15px", padding: "8px 12px" }}
         />
         <button type="submit" className="btn">
-          CARI RIMA
+          Cari
         </button>
       </form>
 
-      {!data && (
-        <p style={{ fontSize: "14px", marginBottom: "16px", color: "var(--text-secondary)" }}>
-          Ketik akhiran suku kata atau pilih salah satu rima populer di bawah ini.
-        </p>
-      )}
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
-        <h2 className="section-title">PILIH RIMA SUKU KATA AKHIR POPULER</h2>
+        <h2 className="section-title">Akhiran populer</h2>
         <div className="pill-grid">
           {POPULAR_RHYMES.map((r) => (
             <a
@@ -127,9 +120,11 @@ export default async function RimaIndexPage({ searchParams }: RimaHubProps) {
           />
 
           <section className="section-block">
-            <h2 className="section-title">
-              DAFTAR LEMA BERAKHIRAN -{data.suku.toUpperCase()} ({data.totalItems} ENTRI)
-            </h2>
+            <div className="section-head">
+              <h2 className="section-title">Kata berakhiran -{data.suku}</h2>
+              <span className="section-count">{data.totalItems} entri</span>
+            </div>
+
             <div style={{ display: "grid", gap: "10px" }}>
               {data.items.map((item) => (
                 <div key={item.slug} style={{ border: "1px solid var(--border-soft)", borderRadius: "10px", background: "var(--bg-card)", padding: "12px 14px" }}>

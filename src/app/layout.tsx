@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Image from "next/image";
+import NavLinks from "@/components/NavLinks";
 import {
   DEFAULT_OG_IMAGE,
   SITE_NAME,
@@ -89,40 +89,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <header className="top-navbar">
           <div className="top-navbar-inner">
-            <a href="/" className="brand-logo">
-              <span className="brand-badge">KBBI VI</span>
-              <Image
-                src="/Flag_of_Indonesia.svg.webp"
-                width={20}
-                height={15}
-                alt="Bendera Indonesia"
-              />
+            <a href="/" className="brand-logo" aria-label="KBBI VI — beranda">
+              <span className="brand-mark">
+                KBBI<em>VI</em>
+              </span>
               <span className="brand-meta">Edisi Keenam</span>
             </a>
 
-            <nav aria-label="Navigasi Kamus" className="nav-links">
-              <a href="/" className="nav-pill">
-                Kamus
-              </a>
-              <a href="/baku" className="nav-pill">
-                Baku vs Tidak Baku
-              </a>
-              <a href="/rima" className="nav-pill">
-                Rima / Sajak
-              </a>
-              <a href="/bidang" className="nav-pill">
-                Bidang Ilmu
-              </a>
-              <a href="/imbuhan" className="nav-pill">
-                Imbuhan
-              </a>
-              <a href="/kelas" className="nav-pill">
-                Kelas Kata
-              </a>
-              <a href="/tentang-kamus" className="nav-pill">
-                Tentang
-              </a>
-            </nav>
+            <NavLinks />
           </div>
         </header>
 
@@ -130,22 +104,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
 
-        <footer className="site-footer" style={{ paddingTop: 0 }}>
-          <div
-            className="site-footer-inner"
-            style={{ maxWidth: "960px", margin: "0 auto", padding: "18px 20px 28px" }}
-          >
+        <footer className="site-footer">
+          <div className="site-footer-inner">
             <span>
-              KBBI Edisi VI &middot; Lapor masalah:{" "}
+              Kamus Besar Bahasa Indonesia, Edisi VI &middot; Lapor masalah:{" "}
               <a href="mailto:bint.rahmatullah@gmail.com">bint.rahmatullah@gmail.com</a>
             </span>
             <nav aria-label="Tautan footer" className="footer-links">
-              <a href="/tentang-kamus">Tentang Kamus</a>
-              <a href="/baku">Baku vs Tidak Baku</a>
-              <a href="/imbuhan">Panduan Imbuhan</a>
-              <a href="/rima">Sajak &amp; Rima</a>
-              <a href="/bidang">Bidang Ilmu</a>
-              <a href="/sitemap.xml">Sitemap XML</a>
+              <a href="/tentang-kamus">Tentang</a>
+              <a href="/baku">Kata baku</a>
+              <a href="/imbuhan">Imbuhan</a>
+              <a href="/rima">Rima</a>
+              <a href="/bidang">Bidang</a>
+              <a href="/sitemap.xml">Sitemap</a>
             </nav>
           </div>
         </footer>

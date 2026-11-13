@@ -45,13 +45,13 @@ export default async function BidangTagPage({ params, searchParams }: BidangTagP
           { name: data.expanded },
         ]}
       />
-      <h1 className="baku-banner">
-        INDEKS ISTILAH BIDANG ILMU: <u>{data.expanded.toUpperCase()}</u> ({data.totalItems}{" "}
-        entri ditemukan)
-      </h1>
+      <header className="page-head">
+        <h1>Istilah bidang {data.expanded}</h1>
+        <p className="page-sub">{data.totalItems.toLocaleString("id-ID")} entri dalam KBBI Edisi VI</p>
+      </header>
 
       <section className="section-block" style={{ marginBottom: "16px" }}>
-        <h2 className="section-title">JELAJAHI BIDANG ILMU LAINNYA</h2>
+        <h2 className="section-title">Bidang lain</h2>
         <div className="pill-grid">
           {CANONICAL_DOMAINS.slice(0, 18).map((dom) => {
             const isActive =

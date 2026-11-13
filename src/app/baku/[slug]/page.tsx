@@ -89,9 +89,9 @@ export default async function BakuComparisonPage({ params }: BakuPageProps) {
           <thead>
             <tr style={{ textAlign: "left" }}>
               <th style={{ padding: "10px 12px", borderRight: "1px solid var(--border-soft)" }}>
-                BENTUK BAKU (SESUAI KBBI VI)
+                Bentuk baku
               </th>
-              <th style={{ padding: "10px 12px" }}>BENTUK TIDAK BAKU (SALAH KAPRAH)</th>
+              <th style={{ padding: "10px 12px" }}>Tidak baku</th>
             </tr>
           </thead>
           <tbody>

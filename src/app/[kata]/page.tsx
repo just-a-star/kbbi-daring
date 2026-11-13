@@ -65,8 +65,8 @@ export default async function KataPage({ params, searchParams }: PageProps) {
 
       {entry.baku_RedirectFrom && (
         <div className="baku-banner" role="status">
-          <strong>{entry.baku_RedirectFrom.toUpperCase()}</strong> adalah bentuk tidak baku dari{" "}
-          <u>{entry.kata.toUpperCase()}</u>.{" "}
+          <strong>{entry.baku_RedirectFrom}</strong> tidak baku. Bentuk bakunya{" "}
+          <strong>{entry.kata}</strong>.{" "}
           {entry.baku_PairSlug && (
             <a href={`/baku/${entry.baku_PairSlug}`} style={{ marginLeft: "8px" }}>
               Bandingkan bentuk baku
@@ -77,16 +77,14 @@ export default async function KataPage({ params, searchParams }: PageProps) {
 
       {entry.sublemma_ResolvedFrom && (
         <div className="baku-banner" role="status">
-          KATA TURUNAN TERHUBUNG: Entri{" "}
-          <strong>&ldquo;{entry.sublemma_ResolvedFrom.toUpperCase()}&rdquo;</strong> berakar pada
-          lema induk <u>{entry.kata.toUpperCase()}</u>.
+          <strong>{entry.sublemma_ResolvedFrom}</strong> adalah turunan dari{" "}
+          <strong>{entry.kata}</strong>.
         </div>
       )}
 
       {entry.typo_ResolvedFrom && (
         <div className="baku-banner" role="status">
-          KOREKSI EJAAN OTOMATIS: &ldquo;{entry.typo_ResolvedFrom}&rdquo; diarahkan ke lema{" "}
-          <u>{entry.kata.toUpperCase()}</u>.
+          Ejaan dikoreksi: &ldquo;{entry.typo_ResolvedFrom}&rdquo; → <strong>{entry.kata}</strong>.
         </div>
       )}
 
@@ -101,12 +99,10 @@ export default async function KataPage({ params, searchParams }: PageProps) {
           }}
         >
           <span>
-            <strong>BENTUK BAKU TERVERIFIKASI:</strong> Penulisan yang benar adalah{" "}
-            <u>{entry.kata.toUpperCase()}</u> (bentuk tidak baku:{" "}
+            Penulisan bakunya <strong>{entry.kata}</strong>. Tidak baku:{" "}
             <span style={{ textDecoration: "line-through" }}>
               {varianList.map((v) => v.target_display).join(", ")}
-            </span>
-            ).
+            </span>.
           </span>
           <a href={`/baku/${entry.slug}-atau-${varianList[0].target_slug}`}>
             Bandingkan bentuk baku
@@ -153,16 +149,21 @@ export default async function KataPage({ params, searchParams }: PageProps) {
           ))}
         {entry.dasar_kata && (
           <a href={`/${encodeURIComponent(entry.dasar_slug)}`} className="tag-box">
-            Kata Dasar: {entry.dasar_kata.toUpperCase()} &rarr;
+            Kata dasar: {entry.dasar_kata} &rarr;
           </a>
         )}
         <a
           href={`/${encodeURIComponent(entry.slug)}${isRawMode ? "" : "?mode=raw"}`}
-          className="btn btn-outline"
+          className="seg"
           rel="nofollow"
-          style={{ marginLeft: "auto", padding: "2px 8px", fontSize: "12px" }}
+          aria-label={
+            isRawMode
+              ? "Tampilkan singkatan KBBI dalam bentuk terbuka"
+              : "Tampilkan singkatan asli KBBI"
+          }
         >
-          {isRawMode ? "Mode: Singkatan Asli KBBI" : "Mode: Terbuka / Manusiawi"}
+          <span className={isRawMode ? "seg-item" : "seg-item is-on"}>Terbuka</span>
+          <span className={isRawMode ? "seg-item is-on" : "seg-item"}>Asli</span>
         </a>
       </div>
 
@@ -174,9 +175,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
 
           return (
             <li key={sense.sense_num} className="def-item">
-              <strong style={{ fontFamily: "ui-monospace, monospace", marginRight: "8px" }}>
-                {sense.sense_num}.
-              </strong>
+              <span className="def-num">{sense.sense_num}.</span>
               {posText && (
                 <a
                   href={`/kelas/${encodeURIComponent((sense.pos_expanded || posText).split("/")[0].trim().toLowerCase())}`}
@@ -213,7 +212,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
 
       {(entry.etimologi || entry.tags_bahasa.length > 0) && (
         <section className="section-block">
-          <h2 className="section-title">ETIMOLOGI &amp; BAHASA ASAL</h2>
+          <h2 className="section-title">Etimologi &amp; bahasa asal</h2>
           {entry.etimologi && (
             <p style={{ marginBottom: "6px" }}>
               Bahasa Asal: <strong>{entry.etimologi}</strong>
@@ -238,12 +237,12 @@ export default async function KataPage({ params, searchParams }: PageProps) {
         kiasanList.length > 0 ||
         varianList.length > 0) && (
           <section className="section-block">
-            <h2 className="section-title">POHON MORFOLOGI &amp; JARINGAN RELASI LEKSIKAL</h2>
+            <h2 className="section-title">Morfologi &amp; relasi</h2>
 
             {entry.dasar_kata && (
               <div style={{ marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  KATA DASAR (ROOT):
+                  Kata dasar
                 </div>
                 <a href={`/${encodeURIComponent(entry.dasar_slug)}`} className="word-pill">
                   {entry.dasar_kata}
@@ -254,7 +253,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             {turunanList.length > 0 && (
               <div style={{ marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  KATA TURUNAN BERIMBUHAN ({turunanList.length}):
+                  Kata turunan ({turunanList.length})
                 </div>
                 <div className="pill-grid">
                   {turunanList.map((rel, idx) => (
@@ -273,7 +272,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             {gabunganList.length > 0 && (
               <div style={{ marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  GABUNGAN KATA / FRASA MAJEMUK ({gabunganList.length}):
+                  Gabungan kata ({gabunganList.length})
                 </div>
                 <div className="pill-grid">
                   {gabunganList.map((rel, idx) => (
@@ -292,7 +291,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             {peribahasaList.length > 0 && (
               <div style={{ marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  PERIBAHASA ({peribahasaList.length}):
+                  Peribahasa ({peribahasaList.length})
                 </div>
                 {peribahasaList.map((rel, idx) => (
                   <div key={idx} className="example-box">
@@ -305,7 +304,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             {kiasanList.length > 0 && (
               <div style={{ marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  MAKNA KIASAN / UNGKAPAN:
+                  Makna kiasan
                 </div>
                 <div className="pill-grid">
                   {kiasanList.map((rel, idx) => (
@@ -320,7 +319,7 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             {varianList.length > 0 && (
               <div>
                 <div style={{ fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
-                  BENTUK TIDAK BAKU / VARIAN EJAAN (TERHUBUNG DUA ARAH):
+                  Bentuk tidak baku
                 </div>
                 <div className="pill-grid">
                   {varianList.map((rel, idx) => (
@@ -351,14 +350,14 @@ export default async function KataPage({ params, searchParams }: PageProps) {
             }}
           >
             <h2 className="section-title" style={{ marginBottom: 0 }}>
-              KATA TERKAIT &amp; RIMA AKHIR (-{entry.rhyme_suffix})
+              Kata terkait &amp; rima -{entry.rhyme_suffix}
             </h2>
             <a
               href={`/rima/${encodeURIComponent(entry.rhyme_suffix)}`}
               className="word-pill"
               style={{ fontSize: "12px", fontWeight: 700 }}
             >
-              BUKA PENCARI SAJAK -{entry.rhyme_suffix.toUpperCase()} &rarr;
+              Cari rima -{entry.rhyme_suffix} &rarr;
             </a>
           </div>
           {entry.rhymes.length > 0 ? (

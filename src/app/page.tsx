@@ -13,8 +13,8 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   const query = (q || "").trim();
   if (query) {
     return pageMetadata({
-      title: `Hasil Pencarian "${query}"`,
-      description: `Hasil pencarian kata "${query}" di Kamus Besar Bahasa Indonesia Edisi VI.`,
+      title: `Hasil pencarian “${query}”`,
+      description: `Hasil pencarian kata “${query}” di Kamus Besar Bahasa Indonesia Edisi VI.`,
       path: "/",
       noindex: true,
     });
@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: HomeProps): Promise<Met
   return pageMetadata({
     title: "Kamus Besar Bahasa Indonesia Edisi Keenam",
     description:
-      "Kamus Besar Bahasa Indonesia Edisi VI dengan lebih dari 194.000 entri: arti kata, ejaan baku, etimologi, morfologi, imbuhan, dan rima.",
+      "Arti kata, ejaan baku, pelafalan, dan rima dari 194.000+ lema KBBI Edisi VI. Cari kata baku maupun tidak baku dalam satu tempat.",
     path: "/",
   });
 }
@@ -38,127 +38,131 @@ export default async function HomePage({ searchParams }: HomeProps) {
     if (query) {
       searchResult = await searchRecommendations(query);
     }
-    featuredEntry = await getEntryWithRelations(query);
+    // Always show a real entry, so the page demonstrates the product.
+    featuredEntry = await getEntryWithRelations(query || "integritas");
   } catch {
-    // Fallback handled inside db.ts
+    // db.ts falls back to the bundled corpus.
   }
 
   return (
     <section>
-      <h1 style={{ fontSize: "24px", fontWeight: 900, marginBottom: "6px" }}>
-        Kamus Besar Bahasa Indonesia (KBBI) Edisi VI
-      </h1>
-      <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginBottom: "14px" }}>
-        Cari arti kata, ejaan baku, etimologi, morfologi, imbuhan, dan rima dalam satu tempat.
+      <h1 className="home-title">Kamus Besar Bahasa Indonesia, Edisi VI</h1>
+      <p className="home-sub">
+        Arti kata, ejaan baku, pelafalan, dan rima dari 194.000+ lema.
       </p>
+
       <SearchBox defaultValue={query} />
 
       {searchResult && searchResult.results.length > 0 && (
-        <div className="section-block" style={{ marginBottom: "20px" }}>
-          <h2 className="section-title">
-            REKOMENDASI TERHUBUNG UNTUK &ldquo;{searchResult.query.toUpperCase()}&rdquo;
-          </h2>
+        <section className="section-block" aria-labelledby="results-title">
+          <div className="section-head">
+            <h2 className="section-title" id="results-title">
+              Hasil untuk “{searchResult.query}”
+            </h2>
+            <span className="section-count">{searchResult.results.length} kata</span>
+          </div>
           <div className="pill-grid">
             {searchResult.results.map((item) => (
-              <a key={item.slug} href={`/${encodeURIComponent(item.slug)}`} className="word-pill">
-                <strong>{item.kata.toUpperCase()}</strong>
+              <a
+                key={item.slug}
+                href={`/${encodeURIComponent(item.slug)}`}
+                className="word-pill"
+              >
+                <strong>{item.kata}</strong>
                 {item.note ? ` — ${item.note}` : ""}
               </a>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {featuredEntry ? (
-        <div className="related-section-card" style={{ marginBottom: "20px" }}>
-          <div className="section-title">ENTRI PILIHAN KBBI VI</div>
-          <div className="headword-bar">
-            <h2 className="lemma-title">
-              <a href={`/${encodeURIComponent(featuredEntry.slug)}`}>{featuredEntry.kata}</a>
+        <section className="section-block" aria-labelledby="featured-title">
+          <div className="section-head">
+            <h2 className="section-title" id="featured-title">
+              {query ? `Entri “${query}”` : "Contoh entri"}
             </h2>
-            <span className="syllables">{featuredEntry.syllables}</span>
+            <span className="section-count">KBBI Edisi VI</span>
           </div>
-          <div className="meta-row">
-            {featuredEntry.pelafalan && <span>Lafal: {featuredEntry.pelafalan}</span>}
-            {featuredEntry.tags_kelas
-              .filter((k) => k && k.trim())
-              .map((k) => (
-                <a
-                  key={k}
-                  href={`/kelas/${encodeURIComponent(k.split("/")[0].trim().toLowerCase())}`}
-                  className="tag-kelas"
-                >
-                  {k}
-                </a>
-              ))}
-            {featuredEntry.tags_bidang
-              .filter((b) => b.expanded && b.expanded.trim())
-              .map((b) => (
-                <a
-                  key={b.raw}
-                  href={`/bidang/${encodeURIComponent(b.raw.toLowerCase())}`}
-                  className="tag-box"
-                >
-                  Bidang: {b.expanded}
-                </a>
-              ))}
-          </div>
-          <ol className="def-list">
-            {featuredEntry.senses.map((s) => (
-              <li key={s.sense_num} className="def-item">
-                <strong style={{ fontFamily: "ui-monospace, monospace", marginRight: "6px" }}>
-                  {s.sense_num}.
-                </strong>
-                {s.pos_expanded && s.pos_expanded.trim() && (
-                  <span className="tag-kelas" style={{ marginRight: "6px" }}>
-                    {s.pos_expanded}
-                  </span>
-                )}
-                {s.bidang_expanded && s.bidang_expanded.trim() && (
+
+          <div className="card">
+            <div className="headword-bar">
+              <h3 className="lemma-title">
+                <a href={`/${encodeURIComponent(featuredEntry.slug)}`}>{featuredEntry.kata}</a>
+              </h3>
+              <span className="syllables">{featuredEntry.syllables}</span>
+            </div>
+
+            <div className="meta-row">
+              {featuredEntry.pelafalan && <span>Lafal /{featuredEntry.pelafalan}/</span>}
+              {featuredEntry.tags_kelas
+                .filter((k) => k && k.trim())
+                .map((k) => (
                   <a
-                    href={`/bidang/${encodeURIComponent((s.bidang_code || s.bidang_expanded).toLowerCase())}`}
-                    className="tag-box"
-                    style={{ marginRight: "6px" }}
+                    key={k}
+                    href={`/kelas/${encodeURIComponent(k.split("/")[0].trim().toLowerCase())}`}
+                    className="tag-kelas"
                   >
-                    Bidang: {s.bidang_expanded}
+                    {k}
                   </a>
-                )}
-                <span>{s.def_expanded}</span>
-                {s.examples.length > 0 && (
-                  <div className="example-box">
-                    {s.examples.map((ex, i) => (
-                      <div
-                        key={i}
-                        dangerouslySetInnerHTML={{ __html: `Contoh: &ldquo;${ex}&rdquo;` }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
-          <a href={`/${encodeURIComponent(featuredEntry.slug)}`} className="btn">
-            BUKA HALAMAN ENTRI LENGKAP &amp; POHON MORFOLOGI &rarr;
-          </a>
-        </div>
+                ))}
+              {featuredEntry.tags_bidang
+                .filter((b) => b.expanded && b.expanded.trim())
+                .map((b) => (
+                  <a
+                    key={b.raw}
+                    href={`/bidang/${encodeURIComponent(b.raw.toLowerCase())}`}
+                    className="tag-box"
+                  >
+                    {b.expanded}
+                  </a>
+                ))}
+            </div>
+
+            <ol className="def-list">
+              {featuredEntry.senses.slice(0, 2).map((s) => (
+                <li key={s.sense_num} className="def-item">
+                  <span className="def-num">{s.sense_num}.</span>
+                  <span>{s.def_expanded}</span>
+                </li>
+              ))}
+            </ol>
+
+            <p style={{ marginTop: "var(--sp-4)" }}>
+              <a href={`/${encodeURIComponent(featuredEntry.slug)}`}>
+                Buka entri lengkap {featuredEntry.kata} →
+              </a>
+            </p>
+          </div>
+        </section>
       ) : null}
 
-      <div className="section-block">
-        <h2 className="section-title">ENSIKLOPEDIA IMBUHAN (AFIKS) &amp; AKHIRAN POPULER</h2>
+      <section className="section-block" aria-labelledby="affix-title">
+        <div className="section-head">
+          <h2 className="section-title" id="affix-title">
+            Imbuhan &amp; akhiran
+          </h2>
+          <span className="section-count">{AFFIX_HUBS.length} kategori</span>
+        </div>
         <div className="pill-grid">
           {AFFIX_HUBS.map((h) => (
             <a key={h.slug} href={`/imbuhan/${h.slug}`} className="word-pill">
               {h.label}
             </a>
           ))}
-          <a href="/imbuhan" className="word-pill" style={{ fontWeight: 700 }}>
-            BACA PANDUAN LENGKAP IMBUHAN &rarr;
+          <a href="/imbuhan" className="word-pill" style={{ fontWeight: 600 }}>
+            Panduan lengkap →
           </a>
         </div>
-      </div>
+      </section>
 
-      <div className="section-block">
-        <h2 className="section-title">INDEKS KELAS KATA (TATA BAHASA BAKU)</h2>
+      <section className="section-block" aria-labelledby="kelas-title">
+        <div className="section-head">
+          <h2 className="section-title" id="kelas-title">
+            Kelas kata
+          </h2>
+          <span className="section-count">{WORD_CLASS_HUBS.length} kelas</span>
+        </div>
         <div className="pill-grid">
           {WORD_CLASS_HUBS.map((c) => (
             <a key={c.slug} href={`/kelas/${c.slug}`} className="tag-kelas">
@@ -166,12 +170,17 @@ export default async function HomePage({ searchParams }: HomeProps) {
             </a>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="section-block">
-        <h2 className="section-title">JELAJAHI BIDANG KEILMUAN KBBI VI</h2>
+      <section className="section-block" aria-labelledby="bidang-title">
+        <div className="section-head">
+          <h2 className="section-title" id="bidang-title">
+            Bidang keilmuan
+          </h2>
+          <span className="section-count">{CANONICAL_DOMAINS.length} bidang</span>
+        </div>
         <div className="pill-grid">
-          {CANONICAL_DOMAINS.slice(0, 20).map((dom) => (
+          {CANONICAL_DOMAINS.slice(0, 18).map((dom) => (
             <a
               key={dom.code}
               href={`/bidang/${encodeURIComponent(dom.code)}`}
@@ -180,11 +189,11 @@ export default async function HomePage({ searchParams }: HomeProps) {
               {dom.label}
             </a>
           ))}
-          <a href="/bidang" className="word-pill" style={{ fontWeight: 700 }}>
-            LIHAT SEMUA BIDANG KEILMUAN &rarr;
+          <a href="/bidang" className="word-pill" style={{ fontWeight: 600 }}>
+            Semua bidang →
           </a>
         </div>
-      </div>
+      </section>
     </section>
   );
 }
