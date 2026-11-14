@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/imbuhan", label: "Imbuhan" },
   { href: "/kelas", label: "Kelas Kata" },
   { href: "/tentang-kamus", label: "Tentang" },
+  { href: "/v1/docs", label: "API" },
 ];
 
 export default function NavLinks() {

@@ -116,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href="/imbuhan">Imbuhan</a>
               <a href="/rima">Rima</a>
               <a href="/bidang">Bidang</a>
+              <a href="/v1/docs">API</a>
               <a href="/sitemap.xml">Sitemap</a>
             </nav>
           </div>

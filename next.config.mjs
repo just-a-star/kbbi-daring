@@ -76,6 +76,53 @@ const nextConfig = {
           },
         ],
       },
+      // API routes are declared after "/:kata" so they win for their own paths.
+      {
+        source: "/v1",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        // Enumerated on purpose: OpenNext's middleware parses these sources with
+        // path-to-regexp v8, which rejects wildcard/custom-pattern syntax.
+        source: "/v1/words/:slug",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/v1/search",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/v1/openapi.json",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/v1/health",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+      {
+        source: "/health",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
       {
         source: "/og.png",
         headers: [

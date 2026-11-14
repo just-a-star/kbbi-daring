@@ -631,13 +631,20 @@ async function getEntryFromPgOrFallback(slug: string, decoded: string): Promise<
 
 export const getEntryWithRelationsCached = cache(getEntryWithRelations);
 
-export async function searchRecommendations(rawQuery: string) {
+export async function searchRecommendations(
+  rawQuery: string,
+  options: { limit?: number; offset?: number } = {},
+) {
   const q = rawQuery.trim().toLowerCase().replace(/·/g, "");
-  if (!q) return { query: q, results: [] };
+  const limit = Math.min(Math.max(options.limit ?? 10, 1), 50);
+  const offset = Math.max(options.offset ?? 0, 0);
+  if (!q) return { query: q, results: [], hasMore: false };
 
   const alpha = q.replace(/[^a-z0-9]/g, "");
   const prefix3 = alpha.slice(0, 3);
   const prefix2 = alpha.slice(0, 2);
+  // How many ranked candidates we need before slicing the requested window.
+  const need = Math.min(offset + limit, 60);
 
   // Tier 1-4 executed in a single Hyperdrive connection:
   // exact -> prefix (B-Tree) -> baku_map -> pg_trgm -> full-text search.
@@ -685,8 +692,8 @@ export async function searchRecommendations(rawQuery: string) {
          AND slug <> $2
          AND (slug LIKE $3 OR lower(kata) LIKE $3)
        ORDER BY popularity_rank ASC, slug ASC
-       LIMIT 8`,
-      [prefixValue, q, `${alpha}%`],
+       LIMIT $4`,
+      [prefixValue, q, `${alpha}%`, Math.max(8, need)],
     );
     out.push(...prefixRes.rows);
 
@@ -729,7 +736,7 @@ export async function searchRecommendations(rawQuery: string) {
 
   if (rows.length === 0) {
     rows = FALLBACK_ROWS.filter((r) => String(r.slug) === q || String(r.prefix_3) === prefix3 || String(r.prefix_2) === prefix2 || String(r.slug).startsWith(q))
-      .slice(0, 10)
+      .slice(0, Math.max(10, need))
       .map((r) => ({
         ...r,
         _match: String(r.slug) === q ? "EXACT" : "PREFIX",
@@ -816,7 +823,12 @@ export async function searchRecommendations(rawQuery: string) {
     }
   }
 
-  return { query: q, results: combined.slice(0, 10) };
+  const window = combined.slice(offset, offset + limit);
+  return {
+    query: q,
+    results: window,
+    hasMore: combined.length > offset + limit,
+  };
 }
 
 function paginateArray<T>(all: T[], page: number, pageSize: number): PaginatedResult<T> {

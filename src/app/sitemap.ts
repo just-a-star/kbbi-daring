@@ -37,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/bidang`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/imbuhan`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/kelas`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/v1/docs`, lastModified, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   for (const w of coreWords) {
